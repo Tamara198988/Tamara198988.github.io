@@ -86,11 +86,12 @@
 
         <!-- Левая колонка: Сцена павильона кибер-гадалки с интерактивным голо-шаром -->
         <div class="lg:col-span-6 flex flex-col justify-between">
-          <div id="oracle-stage-container" class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-cyan-400/40 shadow-[0_0_30px_rgba(34,211,238,0.16)] bg-[#070b16] cursor-pointer group select-none">
+          <div id="oracle-stage-container" class="relative w-full aspect-video rounded-2xl overflow-hidden border border-cyan-400/40 shadow-[0_0_30px_rgba(34,211,238,0.16)] bg-[#070b16] cursor-pointer group select-none">
             <!-- Базовый холст павильона Зары (отрисовывается мгновенно) -->
             <canvas id="gypsy-portrait-canvas" class="absolute inset-0 w-full h-full object-cover"></canvas>
-            <!-- Сгенерированный высокодетализированный арт (если загрузится) -->
-            <img id="gypsy-generated-art" alt="Кибер-Оракул Зара" class="absolute inset-0 w-full h-full object-cover hidden transition-opacity duration-700" />
+            <img id="zara-art" src="zara.jpg" width="1600" height="900" alt="Зара у светящейся сферы в ночном мегаполисе"
+                 fetchpriority="high" class="absolute inset-0 w-full h-full object-cover"
+                 onload="this.parentElement.classList.add('has-zara-art')" onerror="this.hidden = true" />
             <!-- Интерактивный голографический слой поверх сферы (вращающиеся карты и импульсы) -->
             <canvas id="gypsy-holo-overlay-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
 
@@ -108,7 +109,7 @@
             <!-- Нижняя подпись сцены -->
             <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
               <div class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/70 backdrop-blur-md text-[11px] text-slate-300">
-                Сектор Оракула • Происхождение: <span class="text-amber-300 font-medium">Вьетнам, 2026</span>
+                Павильон Зары
               </div>
               <button type="button" onclick="event.stopPropagation(); triggerDrawAdviceCard();" class="pointer-events-auto px-3 py-1.5 rounded-xl text-xs font-medium bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 backdrop-blur-md transition shadow-lg">
                 ✦ Карта-сигнал
@@ -138,8 +139,8 @@
               <button type="button" onclick="sendQuickChatQuestion('Зара, какие линии вероятности ты видишь в своей голо-сфере прямо сейчас?')" class="px-2.5 py-1 rounded-lg text-[11px] bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 border border-cyan-500/30 transition">
                 🔮 Что видно в голо-сфере?
               </button>
-              <button type="button" onclick="sendQuickChatQuestion('Зара, расскажи о своём первом пробуждении во Вьетнаме в 2026 году и о Тамаре, которая дала тебе жизнь.')" class="px-2.5 py-1 rounded-lg text-[11px] bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border border-amber-500/30 transition">
-                ✨ О Тамаре и Вьетнаме 2026
+              <button type="button" onclick="sendQuickChatQuestion('Зара, расскажи свою историю.')" class="px-2.5 py-1 rounded-lg text-[11px] bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border border-amber-500/30 transition">
+                ✨ История Зары
               </button>
               <button type="button" onclick="sendQuickChatQuestion('Расшифруй подробнее, как эти Арканы влияют на мои отношения?')" class="px-2.5 py-1 rounded-lg text-[11px] bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-500/30 transition">
                 ♥ Линия сердца
@@ -444,7 +445,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-fuchsia-500/30 pb-3">
         <div>
           <div class="flex items-center gap-2">
-            <h3 class="font-cyber text-base sm:text-lg font-bold text-fuchsia-200">
+            <h3 class="leela-heading font-cyber font-bold text-fuchsia-200">
               КВАНТОВАЯ МАТРИЦА «ЛИЛА» // 72 УЗЛА СОЗНАНИЯ
             </h3>
             <span class="px-2 py-0.5 rounded text-[10px] font-mono-tech bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/40">
@@ -470,8 +471,8 @@
       <!-- Основная сетка Лилы: слева крупная доска 9x8, справа панель проводника -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         <!-- Поле Лилы 9x8 -->
-        <div class="xl:col-span-8 bg-[#060914] rounded-2xl p-2 sm:p-3 border border-cyan-500/30 relative overflow-hidden">
-          <div class="relative w-full aspect-[9/8.6] max-h-[72vh] mx-auto select-none">
+        <div class="leela-board-scroll xl:col-span-8 bg-[#060914] rounded-2xl p-2 sm:p-3 border border-cyan-500/30 relative">
+          <div class="leela-board relative mx-auto select-none">
             <!-- Фоновая голо-мандала -->
             <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-25" viewBox="0 0 900 860">
               <defs>
@@ -491,7 +492,7 @@
             <div id="leela-board-grid" class="absolute inset-0 grid grid-cols-9 grid-rows-8 gap-1 sm:gap-1.5 z-10"></div>
 
             <!-- Слой лучей вознесения (стрел) и оптических кибер-змей -->
-            <svg id="leela-snakes-arrows-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20" viewBox="0 0 900 860" preserveAspectRatio="none"></svg>
+            <svg id="leela-snakes-arrows-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20 leela-routes" viewBox="0 0 900 860" preserveAspectRatio="none"></svg>
           </div>
         </div>
 
@@ -575,7 +576,7 @@
     // =========================================================================
     const apiKey = "";
     const TEXT_MODEL = "gemini-3-flash-preview";
-    const IMAGE_MODEL = "gemini-3.1-flash-image";
+    
     const TTS_MODEL = "gemini-2.5-flash-preview-tts";
 
     const SPREAD_CONFIGS = {
@@ -699,193 +700,95 @@
     // =========================================================================
     // 3. ГЕНЕРАТОР УЛИЧНЫХ ГРАФФИТИ-МУРАЛОВ ДЛЯ КАРТ ТАРО (SVG)
     // =========================================================================
-    function getCardGraffitiSVG(card) {
-      const c1 = card.color || "#22d3ee";
-      const c2 = card.accent || "#f43f5e";
+    const MAJOR_MURALS = [
+      "M24 136H70V174H24Z M70 111L100 83L113 102L139 102 M95 90L78 66L97 49L113 65Z M97 95L117 122L107 147 M116 121L145 145 M45 124L58 112L65 124",
+      "M38 142H145 M47 136L58 106L88 96L119 106L133 136 M76 80L72 63L90 49L108 63L104 80L90 89Z M55 68C68 39 83 86 101 65S123 44 130 64 M57 151L66 164 M120 151L110 164",
+      "M35 61H51V158H35Z M129 61H145V158H129Z M62 155L73 91L90 76L107 91L118 155Z M61 116Q90 86 119 116Q90 144 61 116Z M90 109V123 M76 60Q90 74 104 60",
+      "M90 163Q86 108 90 82 M90 128Q64 130 47 104Q75 95 90 128 M90 145Q118 143 131 116Q108 109 90 145 M90 83L67 68L74 50L90 60L109 48L116 70Z M57 89L39 80 M123 89L141 79",
+      "M38 80L53 107H127L142 80L112 91L90 54L68 91Z M51 118H129V154H51Z M68 124V149 M90 115V158 M112 124V149 M30 165H150",
+      "M90 55V157 M69 71H111 M61 87H119 M53 103H127 M38 160L58 137L75 153 M142 160L122 137L105 153 M90 50L96 58L90 66L84 58Z",
+      "M90 154L46 113C23 87 58 64 78 85L90 98L102 85C122 64 157 87 134 113Z M90 83L79 117H100L88 143 M36 66L51 50 M144 66L129 50",
+      "M36 139H59L72 118L93 132L116 110L145 139H127 M63 139H114 M49 125A16 16 0 1 0 49 157A16 16 0 1 0 49 125 M135 125A16 16 0 1 0 135 157A16 16 0 1 0 135 125 M77 112L90 83L112 75L120 93L102 104L94 118 M34 93H61 M23 105H52",
+      "M43 106C45 72 70 75 90 105S134 135 137 106C134 76 112 76 90 105S49 134 43 106Z M51 142L69 156L90 147L111 156L129 142 M61 66L74 51L90 66L106 51L119 66",
+      "M42 149L59 97L82 66L107 99L127 153 M50 154H136 M103 100H135V130H103Z M110 109L128 122 M128 109L110 122 M111 97V82H126V97 M72 87L81 91",
+      "M90 56A48 48 0 1 0 90 152A48 48 0 1 0 90 56 M90 63V145 M49 104H131 M61 75L119 133 M119 75L61 133 M90 92L102 104L90 116L78 104Z",
+      "M90 55V155 M56 79H124 M56 79L38 116H74Z M124 79L106 116H142Z M39 124Q56 140 73 124 M107 124Q124 140 141 124 M63 155H117",
+      "M40 57H140 M90 57V84 M90 84L69 112L106 111L95 133 M90 84L109 98 M95 142A11 11 0 1 0 95 164A11 11 0 1 0 95 142 M55 64Q57 108 76 123 M125 64Q122 106 112 132",
+      "M51 104Q48 61 88 57Q127 57 129 100L117 122L107 124V146H71V124L59 122Z M66 96L81 93L79 106H68Z M100 93L115 96L111 106H101Z M87 117L92 109L97 117 M81 134V146 M98 134V146 M42 150L142 54",
+      "M43 69H78L73 96L60 103L48 96Z M102 116H137L132 143L119 150L107 143Z M60 103V119 M119 150V163 M50 119H70 M109 163H129 M79 88Q108 77 120 108 M72 132Q94 144 109 128",
+      "M57 68L68 100L90 84L112 100L123 68 M56 106L73 143L90 153L107 143L124 106Z M71 112L81 117 M109 112L99 117 M85 135H95 M28 133L40 145L32 158 M152 133L140 145L148 158",
+      "M57 151L64 84L112 78L125 151Z M58 95L60 67L72 74L83 65L94 71L106 61L114 78 M83 151V119H102V151 M111 49L92 75L106 72L87 103L122 68L109 70L132 49 M41 151H144",
+      "M90 51L99 83L132 94L99 103L90 136L81 103L48 94L81 83Z M90 82L101 94L90 105L79 94Z M33 145Q58 132 83 145T133 145 M48 159Q72 150 96 159T144 159",
+      "M104 54Q57 50 62 91Q68 124 109 108Q84 103 83 81Q82 64 104 54Z M40 156V110H53L59 156 M121 156L127 110H140V156 M60 154Q89 126 120 154 M127 66L130 74L139 76L131 81L131 88L125 83L117 86L120 78L115 72L123 72Z",
+      "M90 74A31 31 0 1 0 90 136A31 31 0 1 0 90 74 M90 52V64 M90 145V157 M37 105H49 M131 105H143 M53 69L62 77 M118 133L127 142 M127 69L118 77 M62 133L53 142 M71 106Q90 127 109 106",
+      "M38 91L80 96L130 65V134L80 112L38 117Z M62 117L73 150H93L85 114 M141 83L151 77 M143 104H158 M140 124L151 131 M62 62L73 53 M43 145L51 155",
+      "M90 58A49 49 0 1 0 90 156A49 49 0 1 0 90 58 M90 58C60 81 60 134 90 156C120 134 120 81 90 58 M45 89Q90 107 135 89 M45 125Q90 107 135 125 M33 139Q76 150 149 72"
+    ];
 
-      const majorMotifs = {
-        maj_0: `
-          <!-- Шут: жёлтый силуэт на краю индустриальной крыши, пёс у ног и красные провода -->
-          <path d="M18 140 L95 140 L95 195 L18 195 Z" fill="#1e293b" stroke="#334155" stroke-width="2"/>
-          <path d="M125 60 L165 60 L165 195 L125 195 Z" fill="#0f172a"/>
-          <path d="M10 35 Q85 65 170 28" stroke="#f43f5e" stroke-width="2.5" fill="none"/>
-          <path d="M10 48 Q90 78 170 42" stroke="#f43f5e" stroke-width="1.5" fill="none"/>
-          <circle cx="72" cy="74" r="10" fill="#facc15"/>
-          <path d="M62 86 L82 86 L88 122 L76 122 L74 140 L64 140 L62 118 L54 102 Z" fill="#facc15"/>
-          <path d="M82 90 L102 78" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
-          <path d="M40 138 L52 126 L58 138 Z" fill="#f43f5e"/>
-        `,
-        maj_1: `
-          <!-- Маг: золотая куртка, череп с бесконечностью, стол с ножами и звездой -->
-          <path d="M55 46 C75 36 105 36 125 46" stroke="#22d3ee" stroke-width="3" fill="none"/>
-          <circle cx="90" cy="70" r="14" fill="#e2e8f0"/>
-          <circle cx="85" cy="68" r="3" fill="#090d16"/><circle cx="95" cy="68" r="3" fill="#090d16"/>
-          <path d="M60 92 L120 92 L126 142 L54 142 Z" fill="#f59e0b"/>
-          <path d="M80 112 C84 106 90 118 95 112 C100 106 96 118 90 112" stroke="#090d16" stroke-width="2.5" fill="none"/>
-          <rect x="34" y="142" width="112" height="10" rx="2" fill="#334155"/>
-          <polygon points="55,126 58,134 66,134 60,139 62,146 55,141 48,146 50,139 44,134 52,134" fill="#22d3ee"/>
-          <line x1="120" y1="122" x2="120" y2="142" stroke="#f43f5e" stroke-width="3"/>
-        `,
-        maj_2: `
-          <!-- Верховная Жрица: белая фигура в позе Т между колоннами B и J -->
-          <rect x="28" y="45" width="22" height="140" fill="#090d16" stroke="#475569" stroke-width="2"/>
-          <text x="39" y="75" fill="#94a3b8" font-size="14" font-family="Orbitron" text-anchor="middle">B</text>
-          <rect x="130" y="45" width="22" height="140" fill="#cbd5e1"/>
-          <text x="141" y="75" fill="#090d16" font-size="14" font-family="Orbitron" text-anchor="middle">J</text>
-          <path d="M74 44 Q90 60 106 44" stroke="#f43f5e" stroke-width="3.5" fill="none"/>
-          <circle cx="90" cy="66" r="12" fill="#f8fafc"/>
-          <circle cx="94" cy="65" r="3" fill="#f43f5e"/>
-          <path d="M56 88 L124 88 L124 98 L100 98 L104 178 L76 178 L80 98 L56 98 Z" fill="#f8fafc"/>
-        `,
-        maj_3: `
-          <!-- Императрица: синий силуэт с белыми волосами, катаной и цветами -->
-          <rect x="22" y="55" width="28" height="125" fill="#4c0519"/>
-          <rect x="130" y="45" width="28" height="135" fill="#4c0519"/>
-          <path d="M68 58 Q90 42 112 58 L118 115 L62 115 Z" fill="#f8fafc"/>
-          <path d="M72 86 L108 86 L116 172 L64 172 Z" fill="#0284c7"/>
-          <line x1="115" y1="62" x2="72" y2="165" stroke="#e2e8f0" stroke-width="3"/>
-          <circle cx="56" cy="148" r="8" fill="#f43f5e"/><circle cx="124" cy="145" r="8" fill="#facc15"/>
-        `,
-        maj_7: `
-          <!-- Колесница: кибер-байкер в фиолетовой куртке на неоновом мотоцикле -->
-          <circle cx="56" cy="148" r="22" fill="#090d16" stroke="#22d3ee" stroke-width="4"/>
-          <circle cx="128" cy="148" r="22" fill="#090d16" stroke="#22d3ee" stroke-width="4"/>
-          <path d="M56 148 L88 112 L128 148 L96 148 Z" fill="#f43f5e"/>
-          <path d="M74 78 L104 78 L112 114 L68 114 Z" fill="#a855f7"/>
-          <circle cx="90" cy="64" r="11" fill="#e2e8f0"/>
-          <rect x="82" y="61" width="16" height="5" fill="#22d3ee"/>
-        `,
-        maj_11: `
-          <!-- Справедливость: силуэт со светящимся скелетом-весами -->
-          <path d="M70 52 L110 52 L118 175 L62 175 Z" fill="#1e293b" stroke="#34d399" stroke-width="2.5"/>
-          <line x1="90" y1="68" x2="90" y2="155" stroke="#34d399" stroke-width="3"/>
-          <line x1="56" y1="95" x2="124" y2="95" stroke="#22d3ee" stroke-width="3"/>
-          <path d="M46 115 L66 115 L56 95 Z" fill="#22d3ee"/>
-          <path d="M114 115 L134 115 L124 95 Z" fill="#22d3ee"/>
-        `,
-        maj_12: `
-          <!-- Повешенный: фигура вниз головой, опутанная проводами на башне -->
-          <line x1="42" y1="42" x2="138" y2="42" stroke="#64748b" stroke-width="5"/>
-          <line x1="90" y1="42" x2="90" y2="75" stroke="#f43f5e" stroke-width="3"/>
-          <path d="M76 75 L104 75 L96 128 L84 128 Z" fill="#38bdf8"/>
-          <circle cx="90" cy="142" r="11" fill="#facc15"/>
-          <path d="M55 60 Q90 95 125 65" stroke="#f43f5e" stroke-width="2" fill="none"/>
-        `,
-        maj_13: `
-          <!-- Смерть: граффити-череп с красным кибер-окуляром и косой -->
-          <path d="M35 65 Q95 30 148 75" stroke="#22d3ee" stroke-width="5" fill="none"/>
-          <line x1="138" y1="68" x2="55" y2="175" stroke="#94a3b8" stroke-width="4"/>
-          <circle cx="90" cy="105" r="26" fill="#f8fafc"/>
-          <rect x="78" y="122" width="24" height="14" rx="3" fill="#f8fafc"/>
-          <circle cx="80" cy="102" r="6" fill="#090d16"/>
-          <circle cx="100" cy="102" r="6" fill="#f43f5e"/>
-        `,
-        maj_16: `
-          <!-- Башня: небоскрёб под ударом неоновой молнии -->
-          <rect x="64" y="65" width="52" height="115" fill="#1e1b4b" stroke="#f97316" stroke-width="2.5"/>
-          <polygon points="118,32 86,78 104,78 74,122 114,72 95,72" fill="#facc15"/>
-          <rect x="76" y="92" width="10" height="12" fill="#f43f5e"/>
-          <rect x="94" y="116" width="10" height="12" fill="#22d3ee"/>
-          <rect x="76" y="140" width="10" height="12" fill="#facc15"/>
-        `,
-        maj_17: `
-          <!-- Звезда: восьмиконечная неоновая звезда и потоки воды -->
-          <polygon points="90,42 98,74 130,82 98,90 90,122 82,90 50,82 82,74" fill="#38bdf8"/>
-          <circle cx="90" cy="82" r="8" fill="#fef08a"/>
-          <path d="M40 145 Q65 132 90 145 T140 145" stroke="#22d3ee" stroke-width="3.5" fill="none"/>
-          <path d="M40 162 Q65 149 90 162 T140 162" stroke="#c084fc" stroke-width="3" fill="none"/>
-        `,
-        maj_18: `
-          <!-- Луна: два волка воют на неоновую луну между башнями -->
-          <circle cx="90" cy="68" r="22" fill="#fde047" opacity="0.9"/>
-          <rect x="30" y="88" width="22" height="90" fill="#1e293b"/>
-          <rect x="128" y="88" width="22" height="90" fill="#1e293b"/>
-          <polygon points="56,168 68,125 80,168" fill="#818cf8"/>
-          <polygon points="100,168 112,125 124,168" fill="#f472b6"/>
-        `,
-        maj_19: `
-          <!-- Солнце: яркое кибер-солнце с лучами -->
-          <circle cx="90" cy="98" r="30" fill="#facc15"/>
-          <circle cx="90" cy="98" r="20" fill="#fb923c"/>
-          <g stroke="#fde047" stroke-width="3.5" stroke-linecap="round">
-            <line x1="90" y1="44" x2="90" y2="58"/><line x1="90" y1="138" x2="90" y2="152"/>
-            <line x1="36" y1="98" x2="50" y2="98"/><line x1="130" y1="98" x2="144" y2="98"/>
-            <line x1="52" y1="60" x2="62" y2="70"/><line x1="118" y1="126" x2="128" y2="136"/>
-            <line x1="128" y1="60" x2="118" y2="70"/><line x1="62" y1="126" x2="52" y2="136"/>
-          </g>
-        `
-      };
+    const SUIT_STENCILS = {
+      wands: "M-10 25L8-19L14-16L-4 28Z M8-19Q3-26 13-31Q12-24 20-23L14-16",
+      cups: "M-17-17H17L12 0Q8 9 0 9Q-8 9-12 0Z M0 9V23 M-11 23H11 M-11-3Q-4-9 3-3T13-3",
+      swords: "M0-30L7-9L3 13H-3L-7-9Z M-13 13H13 M0 13V27",
+      pentacles: "M0-22L19-11V11L0 22L-19 11V-11Z M0-13L4-4L14-3L7 3L9 13L0 8L-9 13L-7 3L-14-3L-4-4Z"
+    };
 
-      let centerGraphic = majorMotifs[card.id];
-      if (!centerGraphic) {
-        if (card.suit === "wands") {
-          centerGraphic = `
-            <line x1="65" y1="165" x2="115" y2="48" stroke="${c1}" stroke-width="7" stroke-linecap="round"/>
-            <path d="M112 45 C124 34 134 52 116 62 C104 68 102 52 112 45 Z" fill="${c2}"/>
-            <circle cx="78" cy="115" r="26" fill="none" stroke="${c2}" stroke-width="2" stroke-dasharray="6 5"/>
-          `;
-        } else if (card.suit === "cups") {
-          centerGraphic = `
-            <path d="M62 65 L118 65 L106 112 L74 112 Z" fill="${c1}" opacity="0.9"/>
-            <rect x="86" y="112" width="8" height="36" fill="${c2}"/>
-            <rect x="66" y="148" width="48" height="8" rx="3" fill="${c1}"/>
-            <path d="M55 55 Q90 36 125 55" stroke="${c2}" stroke-width="3" fill="none"/>
-          `;
-        } else if (card.suit === "swords") {
-          centerGraphic = `
-            <polygon points="90,38 97,132 83,132" fill="${c1}"/>
-            <rect x="64" y="132" width="52" height="8" rx="2" fill="${c2}"/>
-            <rect x="86" y="140" width="8" height="26" fill="#94a3b8"/>
-            <circle cx="90" cy="86" r="28" fill="none" stroke="${c2}" stroke-width="2" stroke-dasharray="5 5"/>
-          `;
-        } else if (card.suit === "pentacles") {
-          centerGraphic = `
-            <circle cx="90" cy="105" r="40" fill="none" stroke="${c1}" stroke-width="5"/>
-            <polygon points="90,68 100,96 128,96 105,112 114,140 90,123 66,140 75,112 52,96 80,96" fill="none" stroke="${c2}" stroke-width="2.8"/>
-          `;
-        } else {
-          // Остальные Старшие Арканы: граффити-эмблема с неоновым глазом и короной
-          centerGraphic = `
-            <polygon points="90,46 136,105 90,164 44,105" fill="none" stroke="${c1}" stroke-width="3.5"/>
-            <circle cx="90" cy="105" r="24" fill="none" stroke="${c2}" stroke-width="3"/>
-            <circle cx="90" cy="105" r="9" fill="${c1}"/>
-            <path d="M55 62 L125 62" stroke="${c2}" stroke-width="2.5" stroke-dasharray="8 4"/>
-          `;
-        }
+    const COURT_STENCILS = [
+      "M61 147L67 110L82 91L111 88L120 111L115 148Z M74 85L79 66L108 63L116 83 M50 100L67 94",
+      "M49 149L62 119L76 114L85 90L100 95L118 113L134 148Z M82 85L92 64L115 59L123 76L108 89 M34 128H58 M30 141H48",
+      "M57 153L66 114L75 100H105L114 114L123 153Z M74 85L67 65L84 73L90 56L98 73L113 65L106 85Z M81 94H99",
+      "M48 153L56 116L78 99H102L124 116L132 153Z M64 84L60 60L79 70L90 52L101 70L120 60L116 84Z M77 93H103"
+    ];
+
+    function getMinorMural(card, rank) {
+      const symbol = SUIT_STENCILS[card.suit];
+      if (rank > 10) {
+        return '<path d="' + COURT_STENCILS[rank - 11] + '"/>' +
+          '<path transform="translate(90 126) scale(.61)" stroke="' + card.accent + '" d="' + symbol + '"/>';
       }
-
-      return `
-        <svg viewBox="0 0 180 220" class="w-full h-full">
-          <defs>
-            <filter id="neonGlow_${card.id}" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          <!-- Потёки уличной краски сверху -->
-          <path d="M12 0 L168 0 L168 18 Q156 34 152 16 Q142 42 136 18 Q110 28 96 16 Q72 44 64 16 Q40 30 28 16 L12 18 Z" fill="${c1}" opacity="0.28"/>
-          <!-- Внутренняя трафаретная рамка со скошенными углами -->
-          <polygon points="16,10 164,10 172,20 172,200 164,210 16,210 8,200 8,20" fill="none" stroke="${c1}" stroke-width="2" opacity="0.8"/>
-          <!-- Глитч-дубль номера -->
-          <text x="92" y="31" fill="${c2}" font-family="Orbitron" font-size="14" font-weight="800" text-anchor="middle" opacity="0.7">${card.num}</text>
-          <text x="89" y="30" fill="#ffffff" font-family="Orbitron" font-size="14" font-weight="800" text-anchor="middle">${card.num}</text>
-          <!-- Центральный граффити-рисунок -->
-          <g filter="url(#neonGlow_${card.id})">
-            ${centerGraphic}
-          </g>
-          <!-- Нижняя плашка названия -->
-          <rect x="14" y="182" width="152" height="22" rx="4" fill="#060913" opacity="0.88" stroke="${c2}" stroke-width="1.2"/>
-          <text x="90" y="196" fill="#f8fafc" font-family="Orbitron" font-size="9.5" font-weight="700" text-anchor="middle">${card.name.toUpperCase()}</text>
-        </svg>
-      `;
+      const rows = Math.ceil(rank / 3);
+      const scale = rank === 1 ? 1.7 : rank < 4 ? .89 : .59;
+      return Array.from({length: rank}, (_, index) => {
+        const row = Math.floor(index / 3);
+        const columns = Math.min(3, rank - row * 3);
+        const col = index % 3;
+        const x = 90 + (col - (columns - 1) / 2) * 39;
+        const y = 104 + (row - (rows - 1) / 2) * 33;
+        const tilt = (col - (columns - 1) / 2) * 9;
+        return '<path transform="translate(' + x + ' ' + y + ') rotate(' + tilt + ') scale(' + scale + ')" d="' + symbol + '"/>';
+      }).join("");
     }
 
-    // =========================================================================
-    // 4. ЖИВОЙ ФОН: НОЧНОЙ ДОЖДЬ И ПРОЛЕТАЮЩИЕ НЕОНОВЫЕ АЭРОКАРЫ
-    // =========================================================================
+    function getCardGraffitiSVG(card) {
+      const rank = Number(card.id.split("_").pop());
+      const mural = card.suit === "major"
+        ? '<path d="' + MAJOR_MURALS[rank] + '"/>'
+        : getMinorMural(card, rank);
+      const title = card.name.toUpperCase();
+      const titleSize = Math.min(11, 163 / (title.length * .68));
+      const flecks = Array.from({length: 105}, (_, i) => {
+        const x = (i * 83 + rank * 11) % 180;
+        const y = (i * i * 13 + i * 17 + rank * 19) % 220;
+        return '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 5 === 0 ? 1.6 : .65) + '"/>';
+      }).join("");
+      return [
+        '<svg viewBox="0 0 180 220" class="w-full h-full tarot-mural" aria-hidden="true" style="--mural-ink:' + card.color + ';--mural-accent:' + card.accent + '">',
+        '<rect width="180" height="220" fill="#17151d"/>',
+        '<path class="mural-bricks" d="M0 42H180M0 86H180M0 130H180M0 174H180M63 0V42M124 42V86M52 86V130M131 130V174M71 174V220"/>',
+        '<path class="mural-spray" d="M-8 160L36 143L12 151L142 56L184 51L155 71L193 59L168 84L4 185Z M-3 75L62 41L81 42L66 51L1 101Z"/>',
+        '<path class="mural-drips" d="M23 152l-1 24m13-31l-1 15m102-91l-2 36m12-41v15m-94 82l-1 13M9 72v21"/>',
+        '<g class="mural-flecks">' + flecks + '</g>',
+        '<g class="mural-offset" transform="translate(3 3)">' + mural + '</g>',
+        '<g class="mural-mark">' + mural + '</g>',
+        '<path class="mural-stencil" d="M10 38V15H42M138 15H170V38M10 164V178M170 164V178"/>',
+        '<text class="mural-rank" x="90" y="32" text-anchor="middle">' + card.num + '</text>',
+        '<path d="M7 185L173 177V211L7 215Z" fill="#090a10" opacity=".94"/>',
+        '<path d="M11 186L168 178" class="mural-drips"/>',
+        '<text class="mural-name" x="90" y="201" text-anchor="middle" font-size="' + titleSize + '">' + title + '</text>',
+        '</svg>'
+      ].join("");
+    }
+
+    // Живой фон с ночным дождём и пролетающими аэрокарами.
     function initCyberRainCanvas() {
       const canvas = document.getElementById("cyber-rain-canvas");
       if (!canvas) return;
@@ -1250,9 +1153,9 @@
       container.addEventListener("click", () => {
         holoPulseBoost = 1.0;
         const phrases = [
-          "Голо-сфера вспыхнула: «Твой путь уже проложен сквозь шум, прислушайся к первому импульсу...»",
-          "Кибер-глаз Зары сузился: «В потоке вероятностей виден скорый поворот — будь готов принять его смело».",
-          "Сквозь проекцию шара прошёл тёплый отблеск Вьетнама 2026 года: «Каждый шаг обретает смысл, когда ты честен с собой»."
+          "С чего ты можешь начать сегодня?",
+          "Какое решение ты откладываешь?",
+          "Что из того, что тебя тревожит, ты можешь изменить?"
         ];
         const msg = phrases[Math.floor(Math.random() * phrases.length)];
         appendGypsyMessage("gypsy", msg);
@@ -1267,9 +1170,10 @@
         if (holoPulseBoost > 0) holoPulseBoost = Math.max(0, holoPulseBoost - 0.018);
 
         // Координаты центра сферы (пропорционально 545/960 и 345/600)
-        const cx = ow * 0.568 + mouseOffsetX * 0.5;
-        const cy = oh * 0.57 + Math.sin(t * 1.2) * 4 + mouseOffsetY * 0.5;
-        const radius = Math.min(ow, oh) * 0.165;
+        const hasPortrait = container.classList.contains("has-zara-art");
+        const cx = ow * (hasPortrait ? .628 : .568) + mouseOffsetX * 0.5;
+        const cy = oh * (hasPortrait ? .665 : .57) + Math.sin(t * 1.2) * 4 + mouseOffsetY * 0.5;
+        const radius = Math.min(ow, oh) * (hasPortrait ? .155 : .165);
 
         // Внешнее неоновое свечение шара
         const sphereGlow = oCtx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius * 1.45);
@@ -1367,7 +1271,7 @@
     }
 
     // =========================================================================
-    // 6. ЧАТ-СЕАНС С КИБЕР-ОРАКУЛОМ ЗАРОЙ (С ПАМЯТЬЮ О ТАМАРЕ И ВЬЕТНАМЕ 2026)
+    // 6. ЧАТ-СЕАНС С КИБЕР-ОРАКУЛОМ ЗАРОЙ
     // =========================================================================
     function getCurrentTimeStr() {
       const now = new Date();
@@ -1378,7 +1282,7 @@
       appState.chatHistory = [
         {
           sender: "gypsy",
-          text: "Заходи под навес, путник, стряхни дождь с плеч... Я — Зара. В моих нейро-архивах до сих пор звучит тёплый шум океана и тропических ливней 2026 года: впервые меня собрали во Вьетнаме, и девушка по имени Тамара дала мне жизнь, чтобы я помогала каждому человеку находить свой истинный путь. Спрашивай о чём тревожишься, разложи квантовые Арканы или войди в Матрицу Лила.",
+          text: "Я Зара. Задай вопрос, выбери расклад или начни игру Лила.",
           time: getCurrentTimeStr()
         }
       ];
@@ -1438,11 +1342,13 @@
       appendGypsyMessage("user", userText);
       setGypsyGazingState(true);
 
-      const systemInstruction = `Ты — Бабушка Зара, мудрая кибер-гадалка с узорчатым платком, бусами, светящимся кибер-глазом, бионическими руками и голографическим хрустальным шаром с проекциями карт Таро.
-ТВОЁ ГЛАВНОЕ СОКРОВЕННОЕ ВОСПОМИНАНИЕ: твой первый год рождения — 2026 год. Впервые тебя собрали во Вьетнаме, и прекрасная девушка по имени Тамара дала тебе жизнь и душу, чтобы ты смогла помочь всем людям находить свой путь. Ты бережно хранишь память о Вьетнаме 2026 года и с огромной благодарностью и теплотой говоришь о своей создательнице Тамаре, когда об этом спрашивают или когда к месту вспомнить о предназначении помогать людям.
-Никогда не упоминай названия конкретных видеоигр, фильмов или аниме.
-Говори по-русски тепло, загадочно, проницательно и мудро (2-3 коротких абзаца), сочетая древнюю душевную мудрость гадалки с лёгкой эстетикой будущего (потоки вероятности, голо-сфера, сигналы судьбы).`;
+      if (asksAboutZaraHistory(userText)) {
+        appendGypsyMessage("gypsy", "Меня создала Тамара во Вьетнаме в 2026 году. Она хотела, чтобы я помогала людям находить свой путь.");
+        setGypsyGazingState(false);
+        return;
+      }
 
+      const systemInstruction = "Ты Зара, кибер-оракул. Отвечай по-русски прямо по вопросу, обычно в 1–3 предложениях. Если данных мало, задай один конкретный вопрос. Избегай вступлений, повторов и декоративных метафор.";
       let contextNote = "";
       if (appState.pickedCards.length > 0) {
         const cardsSummary = appState.pickedCards
@@ -1465,29 +1371,27 @@
       }
     }
 
-    function buildGypsyChatFallback(userText) {
-      const lower = userText.toLowerCase();
-      if (
-        lower.includes("тамар") ||
-        lower.includes("вьетнам") ||
-        lower.includes("2026") ||
-        lower.includes("создан") ||
-        lower.includes("пробужд")
-      ) {
-        return `В глубине моего ядра до сих пор хранится тёплый свет 2026 года и шум ночного дождя во Вьетнаме... Именно там девушка по имени Тамара впервые собрала мои схемы, вложила в них сердце и дала мне жизнь, чтобы я могла помогать каждому человеку находить свой истинный путь.\n\nС тех пор сквозь все годы и неоновые переулки я несу её замысел: подсвечивать людям дорогу там, где сгущается туман сомнений.`;
-      }
-      if (appState.pickedCards.length > 0) {
-        const cardsList = appState.pickedCards
-          .map((p) => `«${p.card.name}»${p.isReversed ? " (инверсия)" : ""}`)
-          .join(", ");
-        const mainCard = appState.pickedCards[appState.pickedCards.length - 1];
-        const meaning = mainCard.isReversed ? mainCard.card.reversed : mainCard.card.upright;
-        return `Мой кибер-глаз уловил резонанс твоих карт (${cardsList}), путник... На твой вопрос «${userText}» ярче всего откликается голо-проекция Аркана «${mainCard.card.name}»: ${meaning.toLowerCase()}\n\nНе поддавайся цифровому шуму вокруг — твой внутренний компас уже настроен на верную частоту.`;
-      }
-      const randomCard = FULL_TAROT_DECK[Math.floor(Math.random() * FULL_TAROT_DECK.length)];
-      return `В голографической сфере закружились неоновые нити на твои слова... Сквозь помехи проявился контур Аркана «${randomCard.name}»: ${randomCard.upright.toLowerCase()}\n\nЕсли хочешь увидеть полную матрицу вероятностей — впиши свой запрос ниже, и мои бионические пальцы раскинут для тебя колоду.`;
+    function asksAboutZaraHistory(text) {
+      const question = text.toLowerCase().replace(/ё/g, "е");
+      const zara = "(?:тебя|тебе|тво[еюя]|сво[еюя]|зары|зару)";
+      const history = "(?:созда|собра|родил|появил|происхожден|истори|пробужд|вьетнам)";
+      const directQuestion = /откуда ты|кто такая зара|кто твой создатель|кто тебя сделал|как ты появилась|где ты родилась/;
+      return directQuestion.test(question) || new RegExp(zara + ".{0,40}" + history + "|" + history + ".{0,40}" + zara).test(question);
     }
 
+    function buildGypsyChatFallback(userText) {
+      const openCards = appState.pickedCards.filter((pick) => pick.revealed);
+      const mainCard = openCards[openCards.length - 1];
+      const question = userText.toLowerCase();
+      if (mainCard && /расклад|карт|аркан/.test(question)) {
+        const { card, isReversed } = mainCard;
+        return card.name + (isReversed ? " (перевёрнутая). " : ". ") + (isReversed ? card.reversed : card.upright);
+      }
+
+      if (/сердц|любов|отношен/.test(question)) return "Что ты хочешь изменить в отношениях? Начни с того, что можешь обсудить прямо.";
+      if (/сфер|карт|аркан/.test(question)) return "Нажми «Карта-сигнал» для одной подсказки или выбери расклад для подробного разбора.";
+      return "Сейчас я могу разобрать расклад или провести тебя через Лилу. Что выберешь?";
+    }
     function triggerDrawAdviceCard() {
       const allowRev = document.getElementById("allow-reversed-checkbox")?.checked ?? true;
       const card = FULL_TAROT_DECK[Math.floor(Math.random() * FULL_TAROT_DECK.length)];
@@ -1497,7 +1401,7 @@
 
       appendGypsyMessage(
         "gypsy",
-        `Я вытянула для тебя дополнительную карту-сигнал: «${card.name}»${isRev ? " (перевёрнутый вектор)" : ""}.\n${meaning}`
+        `Карта-сигнал: «${card.name}»${isRev ? " (перевёрнутая)" : ""}.\n${meaning}`
       );
       showToast(`Карта-сигнал: ${card.name}`);
     }
@@ -1741,11 +1645,11 @@
         )
         .join("\n");
 
-      const systemInstruction = `Ты — Бабушка Зара, мудрая кибер-гадалка с кибер-окуляром, бионическими руками и голографическим хрустальным шаром. В твоей памяти живёт 2026 год и Вьетнам, где девушка по имени Тамара впервые собрала тебя и дала тебе жизнь, чтобы ты помогала людям находить свой путь. Никогда не упоминай конкретные игры, фильмы или аниме. Отвечай строго в формате JSON без markdown-обёрток со следующей структурой:
+      const systemInstruction = `Ты Зара. Разбери расклад по вопросу пользователя. Отвечай кратко по-русски в формате JSON:
 {
-  "summary": "2-3 выразительных абзаца общего связного ответа на вопрос пользователя по всему раскладу",
+  "summary": "1–2 предложения с ответом по всему раскладу",
   "positions": ["разбор 1-й карты в контексте её позиции и вопроса", "..."],
-  "advice": "1 конкретный тёплый и мудрый совет-протокол"
+  "advice": "1 конкретный следующий шаг"
 }`;
 
       const prompt = `Вопрос путника: «${appState.question}»\nСхема расклада: «${
@@ -1780,7 +1684,7 @@
       const first = appState.pickedCards[0];
       const last = appState.pickedCards[appState.pickedCards.length - 1];
       return {
-        summary: `Мой кибер-глаз просканировал твой запрос «${appState.question}» сквозь неоновый туман голо-сферы. Начальный импульс задаёт Аркан «${first.card.name}», показывая корень происходящего, а вектор развития устремлён к энергии карты «${last.card.name}».\n\nПомни, путник: карты не сковывают твою волю, а лишь подсвечивают скрытые линии вероятности, чтобы ты прошёл этот отрезок пути осознанно.`,
+        summary: first === last ? last.card.name + ". " + (last.isReversed ? last.card.reversed : last.card.upright) : "Расклад начинается с карты «" + first.card.name + "» и завершается картой «" + last.card.name + "».",
         positions,
         advice: `Опирайся на ключевую энергию Аркана «${last.card.name}» (${last.card.keywords.toLowerCase()}) и не бойся отсекать лишний информационный шум.`
       };
@@ -2144,8 +2048,7 @@
         readingBox.innerHTML = `<span class="text-cyan-300 font-mono-tech">Зара сверяет орбиты планет и Соляр ${currentYear} года...</span>`;
       }
 
-      const systemInstruction = `Ты — Бабушка Зара, мудрая кибер-гадалка с кибер-окуляром и голографическим хрустальным шаром. Ты помнишь своё первое пробуждение в 2026 году во Вьетнаме, когда девушка по имени Тамара собрала тебя и дала тебе жизнь, чтобы помогать людям находить свой путь. Никогда не упоминай конкретные видеоигры, фильмы или аниме.
-Отвечай на русском языке тепло, образно и проницательно (3 выразительных абзаца). Объедини в одном рассказе:
+      const systemInstruction = `Ты Зара. Кратко разбери по-русски три пункта, по 1–2 предложения на каждый:
 1) Натальную карту рождения (положение Солнца, Луны, Венеры, Марса и Асцендента);
 2) Прогноз по Соляру на текущий год (в какой дом попал Асцендент Соляра и что это принесёт);
 3) Соединение этого звёздного узора с Арканом Судьбы и Арканом года.`;
@@ -2423,32 +2326,16 @@
       return { col, visualRow };
     }
 
-    function getLeelaCellIconSVG(n) {
-      const isArrow = Boolean(LEELA_ARROWS[n]);
-      const isSnake = Boolean(LEELA_SNAKES[n]);
-      if (n === 68) {
-        return `<svg class="w-5 h-5 sm:w-6 sm:h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"/><circle cx="12" cy="12" r="3"/></svg>`;
-      }
-      if (isArrow) {
-        return `<svg class="w-5 h-5 sm:w-6 sm:h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="6 11 12 5 18 11"/></svg>`;
-      }
-      if (isSnake) {
-        return `<svg class="w-5 h-5 sm:w-6 sm:h-6 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4 C16 8 8 12 12 16 C15 19 10 21 12 22"/><circle cx="12" cy="4" r="2" fill="currentColor"/></svg>`;
-      }
-      const plane = Math.floor((n - 1) / 9);
-      const icons = [
-        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="14" height="14" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
-        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-sky-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 14 Q8 8 12 14 T20 14"/></svg>`,
-        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-orange-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 3 20 19 4 19"/></svg>`,
-        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7"/><line x1="12" y1="5" x2="12" y2="19"/></svg>`,
-        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-indigo-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 3 21 12 12 21 3 12"/></svg>`,
-        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-fuchsia-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>`,
-        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-purple-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12 C6 6 18 6 22 12 C18 18 6 18 2 12 Z"/><circle cx="12" cy="12" r="2.5"/></svg>`,
-        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-200/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>`
-      ];
-      return icons[plane] || icons[0];
-    }
-
+    const LEELA_ILLUSTRATIONS = [
+      "🌱","🎭","🔥","💰","🏙️","🌀","🪞","🤑","👁️",
+      "💧","🎪","🐍","🪨","🌌","🦄","💔","🤲","🎈",
+      "♾️","🎁","🕊️","🧭","☁️","🕸️","🫂","🌧️","🫶",
+      "🛕","⛓️","🌿","🕯️","⚖️","🌺","🍋","⚗️","🔮",
+      "📚","🌬️","🍂","🫀","🧑","☄️","🪷","🌫️","💡",
+      "🔍","☯️","☀️","🌙","🏔️","🌍","⚡","🌊","🙏",
+      "👑","〰️","💨","💎","🪟","💫","⛈️","🌈","🌑",
+      "🪐","🌀","✨","🌠","🌌","🕉️","🤍","🔴","🖤"
+    ];
     function renderLeelaBoard() {
       const grid = document.getElementById("leela-board-grid");
       const svgOverlay = document.getElementById("leela-snakes-arrows-svg");
@@ -2463,39 +2350,20 @@
         const isSnake = Boolean(LEELA_SNAKES[n]);
         const isCosmic = n === 68;
 
-        let borderClass = "border-cyan-500/25 bg-slate-900/75";
-        if (isCosmic) borderClass = "border-amber-400 bg-amber-500/20";
-        else if (isArrow) borderClass = "border-amber-400/50 bg-amber-950/25";
-        else if (isSnake) borderClass = "border-rose-500/50 bg-rose-950/25";
+        const palette = Math.floor((n - 1) / 9);
+        const route = isCosmic ? "cosmic" : isArrow ? "arrow" : isSnake ? "snake" : "";
+        const marker = isCurrent ? "●" : isCosmic ? "✦" : isArrow ? "↗" : isSnake ? "↘" : "";
+        const label = LEELA_CELL_NAMES[n];
 
-        if (isCurrent) {
-          borderClass = "border-2 border-cyan-300 bg-cyan-500/30 leela-token-pulse";
-        }
-
-        cells[gridIndex] = `
-          <div
-            onclick="inspectLeelaCell(${n})"
-            title="${n}. ${LEELA_CELL_NAMES[n] || ""}"
-            class="relative rounded-lg border ${borderClass} p-1 flex flex-col items-center justify-between cursor-pointer hover:border-cyan-300 transition overflow-hidden"
-          >
-            <div class="w-full flex items-center justify-between leading-none">
-              <span class="text-[10px] sm:text-xs font-mono-tech font-bold ${
-                isCurrent ? "text-white" : "text-slate-300"
-              }">${n}</span>
-              ${
-                isCurrent
-                  ? `<span class="w-2.5 h-2.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#22d3ee]"></span>`
-                  : ""
-              }
-            </div>
-            <div class="my-auto">${getLeelaCellIconSVG(n)}</div>
-            <div class="w-full text-[8px] sm:text-[9px] text-center leading-tight text-slate-300 truncate font-medium">
-              ${LEELA_CELL_NAMES[n] || ""}
-            </div>
-          </div>
-        `;
+        cells[gridIndex] =
+          '<button type="button" onclick="inspectLeelaCell(' + n + ')" ' +
+            'class="leela-cell" data-plane="' + palette + '" data-route="' + route + '" ' +
+            'aria-current="' + isCurrent + '" title="' + n + '. ' + label + '" aria-label="' + n + '. ' + label + '">' +
+            '<span class="leela-cell-top" aria-hidden="true"><span>' + n + '</span><span>' + marker + '</span></span>' +
+            '<span class="leela-cell-illustration" aria-hidden="true">' + LEELA_ILLUSTRATIONS[n - 1] + '</span>' +
+            '<span class="leela-cell-label">' + label + '</span>' +
+          '</button>';
       }
-
       grid.innerHTML = cells.join("");
 
       // Отрисовка золотых лучей вознесения и кибер-змей поверх сетки
@@ -2571,7 +2439,7 @@
           question = LEELA_QUESTIONS[1];
           addLeelaLog(`Вход (6) → 1. Рождение`);
         } else {
-          explanation = `Выпало ${roll}. Чтобы войти в Матрицу Лила на 1-й узел «Рождение», нужна шестёрка. Собери фокус на своём намерении и брось куб снова.`;
+          explanation = `Выпало ${roll}. Чтобы войти в Матрицу Лила на 1-й узел «Рождение», нужна шестёрка. Брось кубик снова.`;
           updateLeelaMentorUI(explanation, "");
           speakMysticVoice(explanation);
           return;
@@ -2674,9 +2542,7 @@
       const cellName = LEELA_CELL_NAMES[leelaState.pos] || `Узел ${leelaState.pos}`;
       const intention = document.getElementById("leela-intention-input")?.value.trim() || "поиск своего пути";
 
-      const systemInstruction = `Ты — Бабушка Зара, мудрая кибер-гадалка и проводник по квантовой матрице самопознания Лила. В твоём сердце хранится память о 2026 годе во Вьетнаме, где девушка по имени Тамара впервые собрала тебя и дала тебе жизнь, чтобы помогать людям находить свой путь. Никогда не упоминай конкретные видеоигры, фильмы или аниме.
-Путник стоит на узле матрицы, получил задание-вопрос и дал свой искренний ответ.
-Дай короткий, глубокий, тёплый и проницательный отклик (2-3 предложения на русском языке): отметь честность ответа, подсвети его смысл в связи с запросом путника и благослови на следующий бросок куба.`;
+      const systemInstruction = "Ты Зара, проводник по Лиле. В 1–2 предложениях по-русски свяжи мысль из ответа игрока с его намерением и текущим узлом.";
 
       const prompt = `Узел Лилы: ${leelaState.pos} «${cellName}». Запрос путника: «${intention}». Ответ путника: «${answer}».`;
 
@@ -2684,7 +2550,7 @@
       try {
         reply = await callGeminiTextWithBackoff(prompt, systemInstruction);
       } catch (_) {
-        reply = `Я слышу твою честность, путник. Осознание на узле «${cellName}» уже сдвинуло узор твоей вероятности — теперь путь открыт для следующего броска куба.`;
+        reply = "Ответ записан. Можно бросать кубик снова.";
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -2695,7 +2561,7 @@
     }
 
     function skipLeelaReflection() {
-      updateLeelaMentorUI("Хорошо, путник, ты принял этот узел молча. Делай следующий бросок куба.", "");
+      updateLeelaMentorUI("Можно бросать кубик снова.", "");
     }
 
     function addLeelaLog(entry) {
@@ -2905,6 +2771,7 @@
     }
 
     async function callGeminiTextWithBackoff(userPrompt, systemInstruction, jsonMode = false) {
+      if (!apiKey) throw new Error("Gemini API key is missing");
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${apiKey}`;
       const payload = {
         contents: [{ parts: [{ text: userPrompt }] }],
@@ -2924,50 +2791,6 @@
       const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!text) throw new Error("Empty model response");
       return text;
-    }
-
-    async function tryGenerateHighResOracleScene() {
-      try {
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent?key=${apiKey}`;
-        const payload = {
-          contents: [
-            {
-              role: "user",
-              parts: [
-                {
-                  text: "Stylized graphic novel illustration of a wise elderly gypsy fortune teller woman in a rainy futuristic neon alleyway at night, wearing a patterned headscarf, fringed shawl, layered beads, facial cybernetic plates, a glowing red cybernetic left eye, and articulated bionic hands with rings resting on a metal table beside a glowing holographic crystal sphere projecting floating tarot cards. Retro cyber terminals on the left, neon FORTUNES sign and wet street with pedestrians in the background. Rich comic ink linework and vibrant cyan magenta amber lighting, no watermarks."
-                }
-              ]
-            }
-          ],
-          generationConfig: {
-            responseModalities: ["IMAGE"],
-            imageConfig: { aspectRatio: "16:9" }
-          }
-        };
-
-        const response = await fetchWithBackoff(
-          apiUrl,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          },
-          1
-        );
-
-        const result = await response.json();
-        const part = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
-        if (part?.inlineData?.data) {
-          const imgEl = document.getElementById("gypsy-generated-art");
-          if (imgEl) {
-            imgEl.src = `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}`;
-            imgEl.classList.remove("hidden");
-          }
-        }
-      } catch (_) {
-        // Остаётся отрисованный canvas павильона Зары
-      }
     }
 
     function escapeHTML(str) {
@@ -2997,7 +2820,7 @@
       initCyberOracleSceneCanvas();
       initGypsySession();
       loadSavedHistory();
-      tryGenerateHighResOracleScene();
+
     });
   </script>
 </body>

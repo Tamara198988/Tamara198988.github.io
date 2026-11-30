@@ -146,3 +146,70 @@
     .leela-token-pulse {
       animation: pulseBeacon 1.8s infinite;
     }
+ 
+  #zara-art[hidden] { display: none; }
+  .has-zara-art #gypsy-holo-overlay-canvas { opacity: .46; }
+
+  .mural-bricks { fill: none; stroke: #37333f; stroke-width: 1.3; }
+  .mural-spray { fill: var(--mural-ink); opacity: .24; }
+  .mural-flecks { fill: var(--mural-ink); opacity: .37; }
+  .mural-drips { fill: none; stroke: var(--mural-accent); stroke-width: 2.2; opacity: .67; }
+  .mural-mark, .mural-offset { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .mural-mark { stroke: var(--mural-ink); stroke-width: 4.8; }
+  .mural-offset { stroke: var(--mural-accent); stroke-width: 8; opacity: .68; }
+  .mural-stencil { fill: none; stroke: var(--mural-accent); stroke-width: 1.3; stroke-dasharray: 8 3; }
+  .mural-name, .mural-rank { fill: #fff5e8; font-family: "Exo 2", sans-serif; font-weight: 800; }
+  .mural-rank { font-size: 19px; font-style: italic; }
+
+  .leela-heading { font-size: clamp(1.15rem, 3vw, 1.85rem); }
+  .leela-board-scroll { min-width: 0; overflow: auto; }
+  .leela-board { width: 100%; min-width: 875px; aspect-ratio: 900 / 860; }
+  .leela-cell {
+    --tile-ink: #6ee7eb;
+    display: grid;
+    grid-template-rows: auto 1fr minmax(2.3em, auto);
+    justify-items: center;
+    min-width: 0;
+    padding: .35rem .25rem;
+    border: 1px solid color-mix(in srgb, var(--tile-ink) 52%, #141824);
+    border-radius: .6rem;
+    background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--tile-ink) 24%, #11141e), #10131e 76%);
+    color: #fff9f2;
+  }
+  .leela-cell[data-plane="1"] { --tile-ink: #7dd3fc; }
+  .leela-cell[data-plane="2"] { --tile-ink: #fdab67; }
+  .leela-cell[data-plane="3"] { --tile-ink: #6ee7b7; }
+  .leela-cell[data-plane="4"] { --tile-ink: #a5b4fc; }
+  .leela-cell[data-plane="5"] { --tile-ink: #f0abfc; }
+  .leela-cell[data-plane="6"] { --tile-ink: #c4b5fd; }
+  .leela-cell[data-plane="7"] { --tile-ink: #f5d778; }
+  .leela-cell[data-route="arrow"], .leela-cell[data-route="cosmic"] { border-color: #efc568; }
+  .leela-cell[data-route="snake"] { border-color: #fb7185; }
+  .leela-cell:hover, .leela-cell:focus-visible, .leela-cell[aria-current="true"] {
+    outline: 2px solid var(--tile-ink);
+    outline-offset: -2px;
+    background-color: #2a3542;
+    box-shadow: inset 0 0 1.2rem color-mix(in srgb, var(--tile-ink) 43%, transparent);
+  }
+  .leela-cell-top {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    padding: 0 .15rem;
+    color: var(--tile-ink);
+    font: 700 1.05rem/1 "Share Tech Mono", monospace;
+  }
+  .leela-cell-illustration {
+    align-self: center;
+    font: 1.95rem/1 "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
+    filter: drop-shadow(0 0 .45rem color-mix(in srgb, var(--tile-ink) 70%, transparent));
+  }
+  .leela-cell-label {
+    align-self: center;
+    text-align: center;
+    overflow-wrap: anywhere;
+    font: 700 .84rem/1.05 "Exo 2", sans-serif;
+    text-shadow: 0 1px 2px #000, 0 0 5px #000;
+  }
+  .leela-routes { opacity: .58; }
+  #leela-modal > .cyber-panel { max-width: 100rem; }
