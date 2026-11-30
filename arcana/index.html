@@ -1,0 +1,3004 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>АРКАНА — Кибер-Оракул Будущего</title>
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифты Orbitron, Exo 2 и Share Tech Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Orbitron:wght@500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="relative selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- Фоновый слой: ночной дождь и пролетающие неоновые аэрокары -->
+  <canvas id="cyber-rain-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Всплывающее уведомление вместо alert() -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-slate-900/95 border border-cyan-400/60 text-cyan-100 text-sm shadow-2xl backdrop-blur-md">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+      <span id="toast-message">Сигнал принят</span>
+    </div>
+  </div>
+
+  <!-- Верхняя навигационная панель -->
+  <header class="sticky top-0 z-30 border-b border-cyan-500/25 bg-[#060913]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-fuchsia-600/30 border border-cyan-400/50 flex items-center justify-center shadow-[0_0_15px_rgba(34,211,238,0.25)]">
+          <svg class="w-6 h-6 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+            <circle cx="12" cy="12" r="3.5" class="text-rose-400" stroke="currentColor" />
+            <line x1="12" y1="2" x2="12" y2="8.5" />
+            <line x1="12" y1="15.5" x2="12" y2="22" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-cyber text-base sm:text-xl font-bold tracking-wider bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-amber-300 bg-clip-text text-transparent">
+              АРКАНА // 2099
+            </h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono-tech uppercase rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              УЗЕЛ ЗАРЫ
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400">Кибер-павильон прогнозов, звёздных карт и Матрицы Лила</p>
+        </div>
+      </div>
+
+      <!-- Кнопки навигации и модулей -->
+      <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button type="button" onclick="openBirthModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-400/40 transition flex items-center gap-1.5">
+          <span>🪐</span>
+          <span>Звёзды и Соляр</span>
+        </button>
+
+        <button type="button" onclick="openLeelaModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/40 transition flex items-center gap-1.5">
+          <span>💠</span>
+          <span>Игра Лила</span>
+        </button>
+
+        <button type="button" onclick="openDeckExplorer()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 border border-cyan-500/30 transition flex items-center gap-1.5">
+          <span>🃏</span>
+          <span class="hidden md:inline">Колода (78)</span>
+        </button>
+
+        <button type="button" onclick="toggleHistoryDrawer()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-600/50 transition flex items-center gap-1.5">
+          <span>📡</span>
+          <span class="hidden md:inline">Архив</span>
+          <span id="history-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/25 text-cyan-200">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основной контент -->
+  <main class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+
+    <!-- Секция 1: Павильон Кибер-Оракула Зары и живой нейро-чат -->
+    <section class="cyber-panel rounded-2xl p-4 sm:p-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Левая колонка: Сцена павильона кибер-гадалки с интерактивным голо-шаром -->
+        <div class="lg:col-span-6 flex flex-col justify-between">
+          <div id="oracle-stage-container" class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-cyan-400/40 shadow-[0_0_30px_rgba(34,211,238,0.16)] bg-[#070b16] cursor-pointer group select-none">
+            <!-- Базовый холст павильона Зары (отрисовывается мгновенно) -->
+            <canvas id="gypsy-portrait-canvas" class="absolute inset-0 w-full h-full object-cover"></canvas>
+            <!-- Сгенерированный высокодетализированный арт (если загрузится) -->
+            <img id="gypsy-generated-art" alt="Кибер-Оракул Зара" class="absolute inset-0 w-full h-full object-cover hidden transition-opacity duration-700" />
+            <!-- Интерактивный голографический слой поверх сферы (вращающиеся карты и импульсы) -->
+            <canvas id="gypsy-holo-overlay-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+            <!-- Верхний бейдж статуса связи -->
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono-tech bg-slate-950/80 border border-cyan-400/40 text-cyan-200 backdrop-blur-md flex items-center gap-1.5">
+                <span id="oracle-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="oracle-status-text">КАНАЛ СВЯЗИ СТАБИЛЕН // ЗАРА</span>
+              </span>
+              <span class="px-2.5 py-1 rounded-lg text-[10px] font-mono-tech bg-slate-950/75 border border-fuchsia-400/35 text-fuchsia-200 backdrop-blur-md">
+                НАЖМИ НА СФЕРУ
+              </span>
+            </div>
+
+            <!-- Нижняя подпись сцены -->
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+              <div class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/70 backdrop-blur-md text-[11px] text-slate-300">
+                Сектор Оракула • Происхождение: <span class="text-amber-300 font-medium">Вьетнам, 2026</span>
+              </div>
+              <button type="button" onclick="event.stopPropagation(); triggerDrawAdviceCard();" class="pointer-events-auto px-3 py-1.5 rounded-xl text-xs font-medium bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 backdrop-blur-md transition shadow-lg">
+                ✦ Карта-сигнал
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правая колонка: Диалог с Бабушкой Зарой у голо-сферы -->
+        <div class="lg:col-span-6 flex flex-col justify-between rounded-2xl bg-slate-950/65 border border-cyan-500/25 p-3.5 sm:p-4 min-h-[340px]">
+          <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-cyan-500/20">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e]"></span>
+              <h2 class="font-cyber text-sm font-semibold text-cyan-200 tracking-wide">СЕАНС С КИБЕР-ОРАКУЛОМ ЗАРОЙ</h2>
+            </div>
+            <button type="button" onclick="initGypsySession()" class="text-[11px] font-mono-tech text-slate-400 hover:text-cyan-300 transition">
+              [Сброс сеанса]
+            </button>
+          </div>
+
+          <!-- Лента сообщений -->
+          <div id="gypsy-chat-messages" class="flex-1 overflow-y-auto space-y-3 pr-1 max-h-[260px] sm:max-h-[290px]"></div>
+
+          <!-- Быстрые реплики и поле ввода в чат -->
+          <div class="pt-2.5 mt-2 border-t border-cyan-500/20">
+            <div id="gypsy-quick-chips" class="flex flex-wrap gap-1.5 mb-2.5">
+              <button type="button" onclick="sendQuickChatQuestion('Зара, какие линии вероятности ты видишь в своей голо-сфере прямо сейчас?')" class="px-2.5 py-1 rounded-lg text-[11px] bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 border border-cyan-500/30 transition">
+                🔮 Что видно в голо-сфере?
+              </button>
+              <button type="button" onclick="sendQuickChatQuestion('Зара, расскажи о своём первом пробуждении во Вьетнаме в 2026 году и о Тамаре, которая дала тебе жизнь.')" class="px-2.5 py-1 rounded-lg text-[11px] bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border border-amber-500/30 transition">
+                ✨ О Тамаре и Вьетнаме 2026
+              </button>
+              <button type="button" onclick="sendQuickChatQuestion('Расшифруй подробнее, как эти Арканы влияют на мои отношения?')" class="px-2.5 py-1 rounded-lg text-[11px] bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-500/30 transition">
+                ♥ Линия сердца
+              </button>
+              <button type="button" onclick="sendQuickChatQuestion('Где в этой ситуации скрыта ловушка или сбой?')" class="px-2.5 py-1 rounded-lg text-[11px] bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 border border-rose-500/30 transition">
+                ⚠ Где скрыт сбой?
+              </button>
+            </div>
+
+            <form id="gypsy-chat-form" onsubmit="handleGypsyChatSubmit(event)" class="flex gap-2">
+              <input
+                id="gypsy-chat-input"
+                type="text"
+                placeholder="Спроси Зару о судьбе, картах или её памяти..."
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-cyan-500/35 focus:border-cyan-400 focus:outline-none text-sm text-slate-100 placeholder-slate-500"
+              />
+              <button type="submit" id="gypsy-chat-send-btn" class="cyber-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-white shrink-0">
+                Отправить
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Секция 2: Конфигуратор квантового расклада Таро -->
+    <section class="cyber-panel rounded-2xl p-4 sm:p-6 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-cyber text-base sm:text-lg font-bold text-cyan-200 tracking-wide">
+            МАТРИЦА РАСКЛАДА ТАРО // УЛИЧНЫЕ ГРАФФИТИ-АРКАНЫ
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400">
+            Сформулируй запрос в нейро-поле, выбери схему расклада и вытяни карты из квантовой колоды
+          </p>
+        </div>
+
+        <!-- Переключатель инверсии карт -->
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70">
+          <input id="allow-reversed-checkbox" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded" />
+          <span class="text-xs text-slate-300">Учитывать перевёрнутые Арканы</span>
+        </label>
+      </div>
+
+      <!-- Поле запроса и быстрые сценарии -->
+      <div class="space-y-2.5">
+        <textarea
+          id="tarot-question-input"
+          rows="2"
+          placeholder="Например: Что ждёт меня в любви и личной жизни в ближайшие три месяца? Или: На что обратить внимание в карьере?"
+          class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-cyan-500/35 focus:border-cyan-400 focus:outline-none text-sm sm:text-base text-slate-100 placeholder-slate-500 resize-none"
+        ></textarea>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-slate-400">Быстрые запросы:</span>
+          <button type="button" onclick="setPresetQuestion('Что ждёт меня в любви и отношениях в ближайшее время?')" class="px-3 py-1.5 rounded-xl text-xs bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-500/35 transition">
+            ♥ Любовь и чувства
+          </button>
+          <button type="button" onclick="setPresetQuestion('Какие перспективы и возможности ждут меня в карьере и финансах?')" class="px-3 py-1.5 rounded-xl text-xs bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 transition">
+            ⚡ Карьера и финансы
+          </button>
+          <button type="button" onclick="setPresetQuestion('Какой главный совет и предупреждение дают мне Арканы на сегодняшний день?')" class="px-3 py-1.5 rounded-xl text-xs bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 transition">
+            ☀ Сигнал дня
+          </button>
+          <button type="button" onclick="setPresetQuestion('Стоит ли мне решиться на задуманный шаг и к чему это приведёт?')" class="px-3 py-1.5 rounded-xl text-xs bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/35 transition">
+            🧭 Выбор пути
+          </button>
+        </div>
+      </div>
+
+      <!-- Выбор схемы расклада -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="spread-selector-grid">
+        <button type="button" data-spread="single" onclick="selectSpread('single')" class="spread-option-btn text-left p-3.5 rounded-xl border border-cyan-400 bg-cyan-500/15 transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-cyber text-xs font-bold text-cyan-200">1. СИГНАЛ ДНЯ</span>
+            <span class="text-[11px] font-mono-tech text-cyan-300">1 КАРТА</span>
+          </div>
+          <p class="text-xs text-slate-300">Мгновенный срез энергии момента и главный вектор действия.</p>
+        </button>
+
+        <button type="button" data-spread="three_time" onclick="selectSpread('three_time')" class="spread-option-btn text-left p-3.5 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:border-cyan-500/50 transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-cyber text-xs font-bold text-slate-200">2. ПОТОК ВРЕМЕНИ</span>
+            <span class="text-[11px] font-mono-tech text-fuchsia-300">3 КАРТЫ</span>
+          </div>
+          <p class="text-xs text-slate-400">Прошлое (исток) — Настоящее (узел) — Будущее (вектор).</p>
+        </button>
+
+        <button type="button" data-spread="situation" onclick="selectSpread('situation')" class="spread-option-btn text-left p-3.5 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:border-cyan-500/50 transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-cyber text-xs font-bold text-slate-200">3. ВЗЛОМ СИТУАЦИИ</span>
+            <span class="text-[11px] font-mono-tech text-amber-300">3 КАРТЫ</span>
+          </div>
+          <p class="text-xs text-slate-400">Суть запроса — Скрытая помеха — Ключ-решение.</p>
+        </button>
+
+        <button type="button" data-spread="five_cross" onclick="selectSpread('five_cross')" class="spread-option-btn text-left p-3.5 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:border-cyan-500/50 transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-cyber text-xs font-bold text-slate-200">4. КВАНТОВЫЙ КРЕСТ</span>
+            <span class="text-[11px] font-mono-tech text-rose-300">5 КАРТ</span>
+          </div>
+          <p class="text-xs text-slate-400">Глубокий анализ: Основа, Тень, Ресурс, Внешний мир и Итог.</p>
+        </button>
+      </div>
+
+      <!-- Кнопки запуска ритуала -->
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <button type="button" onclick="startTarotRitual(false)" class="cyber-btn px-5 py-3 rounded-xl text-sm font-cyber font-semibold text-white flex items-center gap-2">
+          <span>✦</span>
+          <span>ВЫБРАТЬ КАРТЫ ИЗ ВЕЕРА</span>
+        </button>
+        <button type="button" onclick="startTarotRitual(true)" class="px-4 py-3 rounded-xl text-sm font-medium bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-cyan-500/40 transition flex items-center gap-2">
+          <span>⚡</span>
+          <span>Мгновенный авто-расклад</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Секция 3: Интерактивный стол выбора и выкладки карт -->
+    <section id="tarot-table-section" class="hidden cyber-panel rounded-2xl p-4 sm:p-6 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cyan-500/20 pb-3">
+        <div>
+          <span class="text-[11px] font-mono-tech text-cyan-400 uppercase">АКТИВНЫЙ ЗАПРОС:</span>
+          <h3 id="active-question-display" class="text-sm sm:text-base font-semibold text-white"></h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="reveal-all-btn" onclick="revealAllPickedCards()" class="hidden px-3.5 py-2 rounded-xl text-xs font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 transition">
+            Открыть все карты
+          </button>
+          <button type="button" onclick="resetTable()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600/60 transition">
+            Новый расклад
+          </button>
+        </div>
+      </div>
+
+      <!-- Веер выбора карт (показывается при ручном выборе) -->
+      <div id="fan-picker-container" class="hidden space-y-3">
+        <div class="flex items-center justify-between text-xs text-cyan-200">
+          <span id="fan-instruction-text">Выбери карты из энергетического веера...</span>
+          <span id="fan-counter-badge" class="font-mono-tech px-2.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40">0 / 3</span>
+        </div>
+        <div id="fan-cards-row" class="flex flex-wrap justify-center gap-2 sm:gap-2.5 py-3 px-2 rounded-2xl bg-slate-950/70 border border-cyan-500/20"></div>
+      </div>
+
+      <!-- Выложенные карты расклада -->
+      <div id="picked-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"></div>
+
+      <!-- Блок AI-дешифровки расклада от Зары -->
+      <div id="ai-reading-panel" class="hidden rounded-2xl bg-slate-950/85 border border-fuchsia-500/35 p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-fuchsia-500/20 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-fuchsia-400 animate-pulse"></span>
+            <h4 class="font-cyber text-sm sm:text-base font-bold text-fuchsia-200">
+              ДЕШИФРОВКА ПОТОКА ОТ ЗАРЫ
+            </h4>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyCurrentReading()" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
+              📋 Копировать
+            </button>
+            <button type="button" onclick="discussReadingInChat()" class="px-3 py-1.5 rounded-lg text-xs bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40 transition">
+              💬 Обсудить в чате
+            </button>
+          </div>
+        </div>
+
+        <div id="ai-reading-loading" class="hidden py-6 text-center space-y-2">
+          <div class="inline-block w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-xs font-mono-tech text-cyan-300">Зара считывает резонанс граффити-арканов в голо-сфере...</p>
+        </div>
+
+        <div id="ai-reading-content" class="space-y-4 text-sm text-slate-200 leading-relaxed"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модальное окно 1: Детальный просмотр карты Таро -->
+  <div id="card-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
+    <div class="cyber-panel rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 relative">
+      <button type="button" onclick="closeCardDetailModal()" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center border border-slate-600">
+        ✕
+      </button>
+      <div id="card-detail-body" class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно 2: Справочник всей колоды из 78 Арканов -->
+  <div id="deck-explorer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md">
+    <div class="cyber-panel rounded-2xl max-w-6xl w-full max-h-[90vh] flex flex-col p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-cyan-500/25">
+        <div>
+          <h3 class="font-cyber text-base sm:text-lg font-bold text-cyan-200">АРХИВ 78 ГРАФФИТИ-АРКАНОВ</h3>
+          <p class="text-xs text-slate-400">Нажми на любую карту, чтобы изучить её прямой и инвертированный код</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="deck-suit-filter" onchange="renderDeckExplorerGrid()" class="px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/35 text-xs text-slate-200">
+            <option value="all">Все 78 Арканов</option>
+            <option value="major">Старшие Арканы (22)</option>
+            <option value="wands">Жезлы / Импульс (14)</option>
+            <option value="cups">Кубки / Поток (14)</option>
+            <option value="swords">Мечи / Клинок (14)</option>
+            <option value="pentacles">Пентакли / Кредиты (14)</option>
+          </select>
+          <button type="button" onclick="closeDeckExplorer()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center border border-slate-600">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div id="deck-explorer-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 overflow-y-auto pt-4 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Выдвижная панель 3: Хроника раскладов -->
+  <div id="history-drawer" class="fixed inset-y-0 right-0 z-50 hidden w-full max-w-md cyber-panel border-l border-cyan-400/40 p-5 flex flex-col">
+    <div class="flex items-center justify-between pb-4 border-b border-cyan-500/25">
+      <div>
+        <h3 class="font-cyber text-base font-bold text-cyan-200">АРХИВ СЕАНСОВ</h3>
+        <p class="text-xs text-slate-400">Сохранённые расклады в локальной памяти</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="clearSavedHistory()" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/35">
+          Очистить
+        </button>
+        <button type="button" onclick="toggleHistoryDrawer()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+    </div>
+    <div id="history-list-container" class="flex-1 overflow-y-auto space-y-3 py-4"></div>
+  </div>
+
+  <!-- Модальное окно 4: Натальная карта, Соляр и Арканы по дате рождения -->
+  <div id="birth-oracle-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md">
+    <div class="cyber-panel rounded-2xl max-w-5xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-indigo-500/30 pb-3">
+        <div>
+          <h3 class="font-cyber text-base sm:text-lg font-bold text-indigo-200">
+            ОРБИТАЛЬНАЯ НАТАЛЬНАЯ КАРТА, СОЛЯР И АРКАНЫ СУДЬБЫ
+          </h3>
+          <p class="text-xs text-slate-400">Расчёт положения планет в день рождения, карта Соляра на текущий год и личные Арканы Таро</p>
+        </div>
+        <button type="button" onclick="closeBirthModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center border border-slate-600">
+          ✕
+        </button>
+      </div>
+
+      <!-- Форма ввода даты и времени рождения -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-950/75 p-4 rounded-xl border border-indigo-500/25">
+        <div>
+          <label class="block text-[11px] font-mono-tech text-slate-400 mb-1">ДАТА РОЖДЕНИЯ</label>
+          <input id="birth-date-input" type="date" value="1995-07-14" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-indigo-400/40 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-mono-tech text-slate-400 mb-1">ВРЕМЯ (ДЛЯ АСЦЕНДЕНТА)</label>
+          <input id="birth-time-input" type="time" value="12:30" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-indigo-400/40 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-mono-tech text-slate-400 mb-1">РЕЖИМ ЗВЁЗДНОГО КРУГА</label>
+          <select id="astro-view-mode" onchange="redrawAstroWheelOnly()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-indigo-400/40 text-sm text-white">
+            <option value="both">Натал + Соляр</option>
+            <option value="natal">Только день рождения</option>
+            <option value="solar">Только Соляр года</option>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <button type="button" onclick="calculateBirthAndAstro()" class="cyber-btn w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-cyber font-semibold text-white">
+            Сканировать небо
+          </button>
+        </div>
+      </div>
+
+      <!-- Результаты: Звёздный круг + Арканы и синтез -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-6 flex flex-col items-center bg-slate-950/80 rounded-2xl p-3 border border-indigo-500/25">
+          <canvas id="astro-wheel-canvas" class="w-full max-w-[380px] aspect-square"></canvas>
+          <div id="astro-planets-legend" class="w-full grid grid-cols-2 gap-1.5 mt-2 text-[11px] text-slate-300"></div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-4">
+          <div class="grid grid-cols-2 gap-3" id="birth-arcana-cards"></div>
+
+          <div class="rounded-2xl bg-slate-950/80 border border-cyan-500/25 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-cyber text-xs font-bold text-cyan-200">СИНТЕЗ ЗВЁЗД И АРКАНОВ ОТ ЗАРЫ</span>
+              <button type="button" onclick="sendAstroToChat()" class="text-xs text-cyan-300 hover:underline">
+                Обсудить с Зарой →
+              </button>
+            </div>
+            <div id="birth-astro-reading" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+              Укажи дату рождения и нажми «Сканировать небо», чтобы увидеть карту планет и личные Арканы.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно 5: Квантовая Матрица Лила (72 узла + Голос Зары) -->
+  <div id="leela-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/90 backdrop-blur-md">
+    <div class="cyber-panel rounded-2xl max-w-7xl w-full max-h-[95vh] overflow-y-auto p-3 sm:p-5 space-y-4">
+      <!-- Шапка Лилы -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-fuchsia-500/30 pb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="font-cyber text-base sm:text-lg font-bold text-fuchsia-200">
+              КВАНТОВАЯ МАТРИЦА «ЛИЛА» // 72 УЗЛА СОЗНАНИЯ
+            </h3>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono-tech bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/40">
+              ПРОВОДНИК: ЗАРА
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Бросай квантовый куб, осмысляй каждый узел пути и слушай голос наставника</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="leela-voice-toggle-btn" onclick="toggleLeelaVoice()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 transition">
+            🔊 Голос Зары: ВКЛ
+          </button>
+          <button type="button" onclick="resetLeelaGame()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 transition">
+            Начать заново
+          </button>
+          <button type="button" onclick="closeLeelaModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center border border-slate-600">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Основная сетка Лилы: слева крупная доска 9x8, справа панель проводника -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <!-- Поле Лилы 9x8 -->
+        <div class="xl:col-span-8 bg-[#060914] rounded-2xl p-2 sm:p-3 border border-cyan-500/30 relative overflow-hidden">
+          <div class="relative w-full aspect-[9/8.6] max-h-[72vh] mx-auto select-none">
+            <!-- Фоновая голо-мандала -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-25" viewBox="0 0 900 860">
+              <defs>
+                <radialGradient id="holoCoreGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45" />
+                  <stop offset="60%" stop-color="#c084fc" stop-opacity="0.15" />
+                  <stop offset="100%" stop-color="#060914" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle cx="450" cy="430" r="390" fill="url(#holoCoreGrad)" />
+              <circle cx="450" cy="430" r="340" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="10 8" />
+              <circle cx="450" cy="430" r="240" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="6 6" />
+              <polygon points="450,80 790,430 450,780 110,430" fill="none" stroke="#22d3ee" stroke-width="1.2" />
+            </svg>
+
+            <!-- Сетка 72 клеток -->
+            <div id="leela-board-grid" class="absolute inset-0 grid grid-cols-9 grid-rows-8 gap-1 sm:gap-1.5 z-10"></div>
+
+            <!-- Слой лучей вознесения (стрел) и оптических кибер-змей -->
+            <svg id="leela-snakes-arrows-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20" viewBox="0 0 900 860" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <!-- Правая панель управления, размышления и голоса Зары -->
+        <div class="xl:col-span-4 space-y-3.5">
+          <!-- Запрос игрока в Лилу -->
+          <div class="rounded-xl bg-slate-950/85 p-3 border border-fuchsia-500/30 space-y-2">
+            <label class="block text-[11px] font-mono-tech text-fuchsia-300">ЗАПРОС-НАМЕРЕНИЕ В МАТРИЦУ:</label>
+            <input id="leela-intention-input" type="text" placeholder="С каким вопросом ты входишь в Лилу?" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-fuchsia-500/30 text-xs sm:text-sm text-white" />
+          </div>
+
+          <!-- Блок броска кубика и статуса -->
+          <div class="rounded-xl bg-slate-950/85 p-3.5 border border-cyan-500/30 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-mono-tech text-slate-400">ТЕКУЩИЙ УЗЕЛ</div>
+              <div id="leela-current-pos-label" class="font-cyber text-sm sm:text-base font-bold text-cyan-200">
+                Вне поля (выброси 6)
+              </div>
+              <div id="leela-plane-label" class="text-xs text-fuchsia-300">Ожидание входа в воплощение</div>
+            </div>
+
+            <button type="button" id="leela-roll-btn" onclick="rollLeelaDice()" class="cyber-btn px-4 py-3 rounded-xl flex items-center gap-2.5 text-white font-cyber font-bold text-sm shrink-0">
+              <span id="leela-dice-face" class="w-8 h-8 rounded-lg bg-slate-950/80 border border-cyan-300/60 flex items-center justify-center text-lg text-cyan-200">⚄</span>
+              <span>БРОСОК</span>
+            </button>
+          </div>
+
+          <!-- Карточка-наставник текущей клетки с заданием и озвучкой -->
+          <div id="leela-mentor-card" class="rounded-2xl bg-slate-950/90 p-4 border border-amber-400/40 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="leela-step-badge" class="text-[11px] font-mono-tech text-amber-300 uppercase">НАСТАВЛЕНИЕ ЗАРЫ</span>
+              <button type="button" onclick="replayCurrentLeelaVoice()" class="px-2.5 py-1 rounded-lg text-[11px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/40 transition">
+                ▶ Озвучить снова
+              </button>
+            </div>
+
+            <p id="leela-mentor-explanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              Сформулируй свой внутренний вопрос и брось квантовый куб. Чтобы войти на 1-й узел «Рождение», матрица ждёт шестёрку.
+            </p>
+
+            <!-- Блок вопроса/практики, который нужно осмыслить перед следующим ходом -->
+            <div id="leela-reflection-box" class="hidden pt-2 border-t border-amber-400/25 space-y-2.5">
+              <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30">
+                <div class="text-[10px] font-mono-tech text-amber-300 mb-0.5">ВОПРОС-ПРАКТИКА УЗЛА:</div>
+                <div id="leela-reflection-question" class="text-xs font-medium text-amber-100"></div>
+              </div>
+
+              <textarea id="leela-reflection-answer" rows="2" placeholder="Запиши честный ответ для себя и Зары..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/35 text-xs text-white resize-none"></textarea>
+
+              <div class="flex items-center gap-2">
+                <button type="button" id="leela-submit-reflection-btn" onclick="submitLeelaReflection()" class="cyber-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-white">
+                  Осмыслить шаг с Зарой
+                </button>
+                <button type="button" onclick="skipLeelaReflection()" class="px-3 py-2 rounded-xl text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600">
+                  Далее
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Журнал пути и кнопка переноса в основной чат -->
+          <div class="rounded-xl bg-slate-950/80 p-3 border border-slate-700/70 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono-tech text-slate-400">ЖУРНАЛ ПРОЙДЕННЫХ УЗЛОВ</span>
+              <button type="button" onclick="discussLeelaPathInChat()" class="text-xs text-cyan-300 hover:underline">
+                Обсудить путь с Зарой →
+              </button>
+            </div>
+            <div id="leela-history-log" class="max-h-28 overflow-y-auto space-y-1 text-xs text-slate-300 pr-1">
+              <div class="text-slate-500 italic">Путь ещё не начат...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. КОНФИГУРАЦИЯ API И СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================================
+    const apiKey = "";
+    const TEXT_MODEL = "gemini-3-flash-preview";
+    const IMAGE_MODEL = "gemini-3.1-flash-image";
+    const TTS_MODEL = "gemini-2.5-flash-preview-tts";
+
+    const SPREAD_CONFIGS = {
+      single: {
+        name: "Сигнал дня",
+        count: 1,
+        positions: ["Главный вектор момента"]
+      },
+      three_time: {
+        name: "Поток времени",
+        count: 3,
+        positions: ["Прошлое (Исток)", "Настоящее (Узел)", "Будущее (Вектор)"]
+      },
+      situation: {
+        name: "Взлом ситуации",
+        count: 3,
+        positions: ["Суть запроса", "Скрытая помеха", "Ключ-решение"]
+      },
+      five_cross: {
+        name: "Квантовый крест",
+        count: 5,
+        positions: ["Основа ситуации", "Теневой фактор", "Скрытый ресурс", "Внешний мир", "Вероятный итог"]
+      }
+    };
+
+    const appState = {
+      selectedSpread: "three_time",
+      question: "",
+      shuffledDeck: [],
+      pickedCards: [], // { card, isReversed, positionName, revealed, customArtUrl }
+      targetCount: 3,
+      chatHistory: [],
+      savedReadings: [],
+      isOracleBusy: false,
+      lastAstroSummary: ""
+    };
+
+    // =========================================================================
+    // 2. ПОЛНАЯ КОЛОДА ИЗ 78 АРКАНОВ ТАРО (22 СТАРШИХ + 56 МЛАДШИХ)
+    // =========================================================================
+    const MAJOR_ARCANA_DATA = [
+      { id: "maj_0", num: "0", name: "Шут", keywords: "Прыжок в неизвестность, свобода, начало", upright: "Смелый шаг в неизведанное, обнуление старых программ, доверие потоку жизни и свобода от страха.", reversed: "Безрассудство, хаотичные поступки, бегство от ответственности или страх сделать первый шаг.", color: "#facc15", accent: "#f43f5e" },
+      { id: "maj_1", num: "I", name: "Маг", keywords: "Воля, мастерство, управление реальностью", upright: "Все инструменты уже в твоих руках. Время проявить инициативу, сфокусировать волю и запустить замысел.", reversed: "Манипуляции, распыление энергии, иллюзия контроля или неуверенность в собственных силах.", color: "#fbbf24", accent: "#22d3ee" },
+      { id: "maj_2", num: "II", name: "Верховная Жрица", keywords: "Интуиция, тайна, внутреннее знание", upright: "Прислушайся к тихому голосу интуиции. Истина скрыта под поверхностью шума — не спеши раскрывать карты.", reversed: "Игнорирование предчувствий, скрытые тайны, эмоциональная закрытость или информационный туман.", color: "#e2e8f0", accent: "#f43f5e" },
+      { id: "maj_3", num: "III", name: "Императрица", keywords: "Изобилие, созидание, жизненная сила", upright: "Период расцвета, творчества, заботы и плодородия. Идеи и чувства приносят щедрые плоды.", reversed: "Творческий застой, гиперопека, зависимость от чужого одобрения или истощение ресурсов.", color: "#38bdf8", accent: "#f43f5e" },
+      { id: "maj_4", num: "IV", name: "Император", keywords: "Структура, власть, порядок, опора", upright: "Время навести порядок, выстроить чёткие границы и взять управление ситуацией под твёрдый контроль.", reversed: "Жёсткость, деспотизм, борьба за власть или потеря устойчивой опоры.", color: "#ef4444", accent: "#fbbf24" },
+      { id: "maj_5", num: "V", name: "Иерофант", keywords: "Мудрость, кодекс, наставник, традиция", upright: "Поиск глубокого смысла, следование проверенным принципам или встреча с мудрым наставником.", reversed: "Бунт против навязанных догм, выход за рамки системы, поиск собственного уникального пути.", color: "#a855f7", accent: "#22d3ee" },
+      { id: "maj_6", num: "VI", name: "Влюблённые", keywords: "Выбор сердца, союз, резонанс", upright: "Глубокий эмоциональный резонанс, гармония в союзе или важный выбор, который нужно сделать сердцем.", reversed: "Дисгармония, сомнения, внутренний раскол или сложный выбор между долгом и чувством.", color: "#fb7185", accent: "#38bdf8" },
+      { id: "maj_7", num: "VII", name: "Колесница", keywords: "Прорыв, скорость, победа, движение", upright: "Стремительный рывок вперёд! Удерживай фокус и управляй противоположными силами — победа близка.", reversed: "Потеря управления, спешка, пробуксовка или агрессивное продавливание обстоятельств.", color: "#c084fc", accent: "#22d3ee" },
+      { id: "maj_8", num: "VIII", name: "Сила", keywords: "Внутренняя мощь, мягкость, бесстрашие", upright: "Настоящая сила не в грубом напоре, а в спокойной уверенности, выдержке и умении укротить страхи.", reversed: "Сомнения в себе, вспышки гнева, эмоциональная уязвимость или упадок сил.", color: "#f97316", accent: "#facc15" },
+      { id: "maj_9", num: "IX", name: "Отшельник", keywords: "Поиск истины, уединение, фонарь мудрости", upright: "Время отойти от суеты мегаполиса, зажечь внутренний свет и найти ответы внутри себя.", reversed: "Одиночество, изоляция от мира, отказ принять помощь или застревание в прошлом.", color: "#94a3b8", accent: "#38bdf8" },
+      { id: "maj_10", num: "X", name: "Колесо Фортуны", keywords: "Поворот цикла, судьба, удачный шанс", upright: "Спираль судьбы делает резкий поворот. Лови окно возможностей — перемены уже запущены.", reversed: "Временная задержка цикла, сопротивление неизбежным переменам или полоса неожиданных сбоев.", color: "#22d3ee", accent: "#facc15" },
+      { id: "maj_11", num: "XI", name: "Справедливость", keywords: "Баланс, истина, закон причины и следствия", upright: "Честный итог, объективное решение и восстановление равновесия. Каждый получает по делам своим.", reversed: "Несправедливость, предвзятость, уход от ответственности или юридические проволочки.", color: "#34d399", accent: "#22d3ee" },
+      { id: "maj_12", num: "XII", name: "Повешенный", keywords: "Пауза, смена угла зрения, перезагрузка", upright: "Ситуация зависла, чтобы ты взглянул на мир под новым углом. Отпусти контроль — решение придёт само.", reversed: "Затягивание паузы, бессмысленная жертва, упрямство и нежелание менять устаревший взгляд.", color: "#60a5fa", accent: "#f43f5e" },
+      { id: "maj_13", num: "XIII", name: "Смерть", keywords: "Трансформация, завершение цикла, перерождение", upright: "Неизбежное завершение старой главы. Освободи место для нового — трансформацию не остановить.", reversed: "Страх перемен, цепляние за отжившее, болезненное затягивание неизбежного финала.", color: "#f43f5e", accent: "#e2e8f0" },
+      { id: "maj_14", num: "XIV", name: "Умеренность", keywords: "Алхимия, гармония, золотая середина", upright: "Мягкое исцеление, синтез противоположностей и терпеливое движение к гармонии без крайностей.", reversed: "Дисбаланс, спешка, крайности или потеря внутреннего спокойствия.", color: "#2dd4bf", accent: "#c084fc" },
+      { id: "maj_15", num: "XV", name: "Дьявол", keywords: "Искушение, зависимость, тень, цепи", upright: "Привязанность, страсть или иллюзорные цепи, которые держат тебя в плену. Осознай свою зависимость.", reversed: "Освобождение от пут, сброс иллюзий, выход из токсичной привязанности.", color: "#ef4444", accent: "#a855f7" },
+      { id: "maj_16", num: "XVI", name: "Башня", keywords: "Внезапный слом, озарение, крушение иллюзий", upright: "Молния рушит то, что держалось на ложном фундаменте. Через потрясение приходит освобождение.", reversed: "Попытка удержать падающие стены, страх кризиса или смягчённый удар перемен.", color: "#f97316", accent: "#22d3ee" },
+      { id: "maj_17", num: "XVII", name: "Звезда", keywords: "Надежда, вдохновение, путеводный свет", upright: "После бури проясняется небо. Впереди обновление, вера в мечту и чистый поток вдохновения.", reversed: "Потеря ориентира, уныние, сомнения в своей мечте или временное угасание надежды.", color: "#38bdf8", accent: "#fde047" },
+      { id: "maj_18", num: "XVIII", name: "Луна", keywords: "Сумерки, подсознание, иллюзии, сны", upright: "Не всё является тем, чем кажется в неоновом тумане. Доверяй снам и интуиции, но проверяй факты.", reversed: "Рассеивание тумана, раскрытие обмана, выход из тревожных страхов на свет.", color: "#818cf8", accent: "#f472b6" },
+      { id: "maj_19", num: "XIX", name: "Солнце", keywords: "Триумф, ясность, радость, энергия", upright: "Чистая победа, ясность, тепло и успех! Все тени отступают перед светом твоей энергии.", reversed: "Временная облачность, завышенные ожидания или задержка заслуженного триумфа.", color: "#facc15", accent: "#fb923c" },
+      { id: "maj_20", num: "XX", name: "Суд", keywords: "Пробуждение, зов, обновление, итог", upright: "Момент истины и внутреннего пробуждения. Ты слышишь зов нового этапа и сбрасываешь груз прошлого.", reversed: "Сомнения в себе, страх сделать решающий шаг или попытка заглушить голос совести.", color: "#c084fc", accent: "#fde047" },
+      { id: "maj_21", num: "XXI", name: "Мир", keywords: "Целостность, завершение, гармония вселенной", upright: "Блестящее завершение большого цикла! Гармония с собой и миром, выход на новый уровень бытия.", reversed: "Незавершённый гештальт, чувство нехватки последнего штриха или задержка финала.", color: "#22d3ee", accent: "#34d399" }
+    ];
+
+    const SUITS_CONFIG = [
+      { key: "wands", name: "Жезлов", label: "Жезлы (Импульс)", color: "#fb923c", accent: "#facc15", theme: "энергии, воли, страсти и действия" },
+      { key: "cups", name: "Кубков", label: "Кубки (Поток)", color: "#38bdf8", accent: "#f472b6", theme: "чувств, любви, интуиции и эмоций" },
+      { key: "swords", name: "Мечей", label: "Мечи (Клинок)", color: "#e2e8f0", accent: "#22d3ee", theme: "разума, решений, правды и испытаний" },
+      { key: "pentacles", name: "Пентаклей", label: "Пентакли (Кредиты)", color: "#34d399", accent: "#fbbf24", theme: "ресурсов, работы, тела и материального мира" }
+    ];
+
+    const RANKS_CONFIG = [
+      { rank: "Туз", num: "A", kw: "Искра, чистый потенциал, старт", up: "Мощный новый импульс и шанс в сфере", rev: "Упущенный момент или задержка старта в сфере" },
+      { rank: "Двойка", num: "2", kw: "Выбор, баланс, партнёрство", up: "Поиск равновесия, союз или важная развилка в сфере", rev: "Колебания, дисбаланс или разрыв договорённостей в сфере" },
+      { rank: "Тройка", num: "3", kw: "Рост, сотрудничество, первые плоды", up: "Расширение горизонтов, поддержка команды и первые результаты в сфере", rev: "Несогласованность, заминка в развитии в сфере" },
+      { rank: "Четвёрка", num: "4", kw: "Стабильность, структура, пауза", up: "Закрепление позиций, надёжный фундамент и передышка в сфере", rev: "Застой, страх выйти из зоны комфорта в сфере" },
+      { rank: "Пятёрка", num: "5", kw: "Вызов, конфликт, проверка на прочность", up: "Острая конкуренция, кризис роста или проверка на стойкость в сфере", rev: "Выход из кризиса, примирение и усвоенный урок в сфере" },
+      { rank: "Шестёрка", num: "6", kw: "Гармония, признание, движение вперёд", up: "Заслуженный успех, поддержка и светлая полоса в сфере", rev: "Ожидание признания, возврат к старым сценариям в сфере" },
+      { rank: "Семёрка", num: "7", kw: "Стойкость, стратегия, проверка", up: "Необходимость отстоять свои границы и проявить дальновидность в сфере", rev: "Растерянность, сомнения или лишняя оборона в сфере" },
+      { rank: "Восьмёрка", num: "8", kw: "Скорость, мастерство, прорыв", up: "Быстрое развитие событий, фокус и оттачивание навыков в сфере", rev: "Ограничения, промедление или ощущение тупика в сфере" },
+      { rank: "Девятка", num: "9", kw: "Зрелость, сила, преддверие финала", up: "Высокий уровень самостоятельности и готовность к кульминации в сфере", rev: "Усталость, тревожность перед финишем в сфере" },
+      { rank: "Десятка", num: "10", kw: "Полнота цикла, итог, нагрузка", up: "Максимальное проявление и завершение цикла в сфере", rev: "Перегрузка, необходимость сбросить лишний груз в сфере" },
+      { rank: "Паж", num: "P", kw: "Вестник, любопытство, новый сигнал", up: "Неожиданная весть, обучение и свежий взгляд в сфере", rev: "Незрелость, пустые обещания или задержка новостей в сфере" },
+      { rank: "Рыцарь", num: "Kn", kw: "Динамика, порыв, действие", up: "Активное наступление, смелость и быстрые перемены в сфере", rev: "Импульсивность, резкость или хаотичные рывки в сфере" },
+      { rank: "Королева", num: "Q", kw: "Глубина, мудрость, зрелое владение", up: "Тонкое понимание, обаяние и мастерское управление в сфере", rev: "Эмоциональная нестабильность или скрытность в сфере" },
+      { rank: "Король", num: "K", kw: "Власть, стратегия, авторитет", up: "Зрелое лидерство, твёрдость и полный контроль в сфере", rev: "Жёсткость, злоупотребление силой или упрямство в сфере" }
+    ];
+
+    function buildFullTarotDeck() {
+      const deck = [];
+      MAJOR_ARCANA_DATA.forEach((m) => {
+        deck.push({
+          ...m,
+          suit: "major",
+          suitLabel: "Старший Аркан"
+        });
+      });
+
+      SUITS_CONFIG.forEach((suit) => {
+        RANKS_CONFIG.forEach((r, idx) => {
+          deck.push({
+            id: `${suit.key}_${idx + 1}`,
+            num: r.num,
+            name: `${r.rank} ${suit.name}`,
+            suit: suit.key,
+            suitLabel: suit.label,
+            keywords: r.kw,
+            upright: `${r.up} ${suit.theme}.`,
+            reversed: `${r.rev} ${suit.theme}.`,
+            color: suit.color,
+            accent: suit.accent
+          });
+        });
+      });
+      return deck;
+    }
+
+    const FULL_TAROT_DECK = buildFullTarotDeck();
+
+    // =========================================================================
+    // 3. ГЕНЕРАТОР УЛИЧНЫХ ГРАФФИТИ-МУРАЛОВ ДЛЯ КАРТ ТАРО (SVG)
+    // =========================================================================
+    function getCardGraffitiSVG(card) {
+      const c1 = card.color || "#22d3ee";
+      const c2 = card.accent || "#f43f5e";
+
+      const majorMotifs = {
+        maj_0: `
+          <!-- Шут: жёлтый силуэт на краю индустриальной крыши, пёс у ног и красные провода -->
+          <path d="M18 140 L95 140 L95 195 L18 195 Z" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+          <path d="M125 60 L165 60 L165 195 L125 195 Z" fill="#0f172a"/>
+          <path d="M10 35 Q85 65 170 28" stroke="#f43f5e" stroke-width="2.5" fill="none"/>
+          <path d="M10 48 Q90 78 170 42" stroke="#f43f5e" stroke-width="1.5" fill="none"/>
+          <circle cx="72" cy="74" r="10" fill="#facc15"/>
+          <path d="M62 86 L82 86 L88 122 L76 122 L74 140 L64 140 L62 118 L54 102 Z" fill="#facc15"/>
+          <path d="M82 90 L102 78" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+          <path d="M40 138 L52 126 L58 138 Z" fill="#f43f5e"/>
+        `,
+        maj_1: `
+          <!-- Маг: золотая куртка, череп с бесконечностью, стол с ножами и звездой -->
+          <path d="M55 46 C75 36 105 36 125 46" stroke="#22d3ee" stroke-width="3" fill="none"/>
+          <circle cx="90" cy="70" r="14" fill="#e2e8f0"/>
+          <circle cx="85" cy="68" r="3" fill="#090d16"/><circle cx="95" cy="68" r="3" fill="#090d16"/>
+          <path d="M60 92 L120 92 L126 142 L54 142 Z" fill="#f59e0b"/>
+          <path d="M80 112 C84 106 90 118 95 112 C100 106 96 118 90 112" stroke="#090d16" stroke-width="2.5" fill="none"/>
+          <rect x="34" y="142" width="112" height="10" rx="2" fill="#334155"/>
+          <polygon points="55,126 58,134 66,134 60,139 62,146 55,141 48,146 50,139 44,134 52,134" fill="#22d3ee"/>
+          <line x1="120" y1="122" x2="120" y2="142" stroke="#f43f5e" stroke-width="3"/>
+        `,
+        maj_2: `
+          <!-- Верховная Жрица: белая фигура в позе Т между колоннами B и J -->
+          <rect x="28" y="45" width="22" height="140" fill="#090d16" stroke="#475569" stroke-width="2"/>
+          <text x="39" y="75" fill="#94a3b8" font-size="14" font-family="Orbitron" text-anchor="middle">B</text>
+          <rect x="130" y="45" width="22" height="140" fill="#cbd5e1"/>
+          <text x="141" y="75" fill="#090d16" font-size="14" font-family="Orbitron" text-anchor="middle">J</text>
+          <path d="M74 44 Q90 60 106 44" stroke="#f43f5e" stroke-width="3.5" fill="none"/>
+          <circle cx="90" cy="66" r="12" fill="#f8fafc"/>
+          <circle cx="94" cy="65" r="3" fill="#f43f5e"/>
+          <path d="M56 88 L124 88 L124 98 L100 98 L104 178 L76 178 L80 98 L56 98 Z" fill="#f8fafc"/>
+        `,
+        maj_3: `
+          <!-- Императрица: синий силуэт с белыми волосами, катаной и цветами -->
+          <rect x="22" y="55" width="28" height="125" fill="#4c0519"/>
+          <rect x="130" y="45" width="28" height="135" fill="#4c0519"/>
+          <path d="M68 58 Q90 42 112 58 L118 115 L62 115 Z" fill="#f8fafc"/>
+          <path d="M72 86 L108 86 L116 172 L64 172 Z" fill="#0284c7"/>
+          <line x1="115" y1="62" x2="72" y2="165" stroke="#e2e8f0" stroke-width="3"/>
+          <circle cx="56" cy="148" r="8" fill="#f43f5e"/><circle cx="124" cy="145" r="8" fill="#facc15"/>
+        `,
+        maj_7: `
+          <!-- Колесница: кибер-байкер в фиолетовой куртке на неоновом мотоцикле -->
+          <circle cx="56" cy="148" r="22" fill="#090d16" stroke="#22d3ee" stroke-width="4"/>
+          <circle cx="128" cy="148" r="22" fill="#090d16" stroke="#22d3ee" stroke-width="4"/>
+          <path d="M56 148 L88 112 L128 148 L96 148 Z" fill="#f43f5e"/>
+          <path d="M74 78 L104 78 L112 114 L68 114 Z" fill="#a855f7"/>
+          <circle cx="90" cy="64" r="11" fill="#e2e8f0"/>
+          <rect x="82" y="61" width="16" height="5" fill="#22d3ee"/>
+        `,
+        maj_11: `
+          <!-- Справедливость: силуэт со светящимся скелетом-весами -->
+          <path d="M70 52 L110 52 L118 175 L62 175 Z" fill="#1e293b" stroke="#34d399" stroke-width="2.5"/>
+          <line x1="90" y1="68" x2="90" y2="155" stroke="#34d399" stroke-width="3"/>
+          <line x1="56" y1="95" x2="124" y2="95" stroke="#22d3ee" stroke-width="3"/>
+          <path d="M46 115 L66 115 L56 95 Z" fill="#22d3ee"/>
+          <path d="M114 115 L134 115 L124 95 Z" fill="#22d3ee"/>
+        `,
+        maj_12: `
+          <!-- Повешенный: фигура вниз головой, опутанная проводами на башне -->
+          <line x1="42" y1="42" x2="138" y2="42" stroke="#64748b" stroke-width="5"/>
+          <line x1="90" y1="42" x2="90" y2="75" stroke="#f43f5e" stroke-width="3"/>
+          <path d="M76 75 L104 75 L96 128 L84 128 Z" fill="#38bdf8"/>
+          <circle cx="90" cy="142" r="11" fill="#facc15"/>
+          <path d="M55 60 Q90 95 125 65" stroke="#f43f5e" stroke-width="2" fill="none"/>
+        `,
+        maj_13: `
+          <!-- Смерть: граффити-череп с красным кибер-окуляром и косой -->
+          <path d="M35 65 Q95 30 148 75" stroke="#22d3ee" stroke-width="5" fill="none"/>
+          <line x1="138" y1="68" x2="55" y2="175" stroke="#94a3b8" stroke-width="4"/>
+          <circle cx="90" cy="105" r="26" fill="#f8fafc"/>
+          <rect x="78" y="122" width="24" height="14" rx="3" fill="#f8fafc"/>
+          <circle cx="80" cy="102" r="6" fill="#090d16"/>
+          <circle cx="100" cy="102" r="6" fill="#f43f5e"/>
+        `,
+        maj_16: `
+          <!-- Башня: небоскрёб под ударом неоновой молнии -->
+          <rect x="64" y="65" width="52" height="115" fill="#1e1b4b" stroke="#f97316" stroke-width="2.5"/>
+          <polygon points="118,32 86,78 104,78 74,122 114,72 95,72" fill="#facc15"/>
+          <rect x="76" y="92" width="10" height="12" fill="#f43f5e"/>
+          <rect x="94" y="116" width="10" height="12" fill="#22d3ee"/>
+          <rect x="76" y="140" width="10" height="12" fill="#facc15"/>
+        `,
+        maj_17: `
+          <!-- Звезда: восьмиконечная неоновая звезда и потоки воды -->
+          <polygon points="90,42 98,74 130,82 98,90 90,122 82,90 50,82 82,74" fill="#38bdf8"/>
+          <circle cx="90" cy="82" r="8" fill="#fef08a"/>
+          <path d="M40 145 Q65 132 90 145 T140 145" stroke="#22d3ee" stroke-width="3.5" fill="none"/>
+          <path d="M40 162 Q65 149 90 162 T140 162" stroke="#c084fc" stroke-width="3" fill="none"/>
+        `,
+        maj_18: `
+          <!-- Луна: два волка воют на неоновую луну между башнями -->
+          <circle cx="90" cy="68" r="22" fill="#fde047" opacity="0.9"/>
+          <rect x="30" y="88" width="22" height="90" fill="#1e293b"/>
+          <rect x="128" y="88" width="22" height="90" fill="#1e293b"/>
+          <polygon points="56,168 68,125 80,168" fill="#818cf8"/>
+          <polygon points="100,168 112,125 124,168" fill="#f472b6"/>
+        `,
+        maj_19: `
+          <!-- Солнце: яркое кибер-солнце с лучами -->
+          <circle cx="90" cy="98" r="30" fill="#facc15"/>
+          <circle cx="90" cy="98" r="20" fill="#fb923c"/>
+          <g stroke="#fde047" stroke-width="3.5" stroke-linecap="round">
+            <line x1="90" y1="44" x2="90" y2="58"/><line x1="90" y1="138" x2="90" y2="152"/>
+            <line x1="36" y1="98" x2="50" y2="98"/><line x1="130" y1="98" x2="144" y2="98"/>
+            <line x1="52" y1="60" x2="62" y2="70"/><line x1="118" y1="126" x2="128" y2="136"/>
+            <line x1="128" y1="60" x2="118" y2="70"/><line x1="62" y1="126" x2="52" y2="136"/>
+          </g>
+        `
+      };
+
+      let centerGraphic = majorMotifs[card.id];
+      if (!centerGraphic) {
+        if (card.suit === "wands") {
+          centerGraphic = `
+            <line x1="65" y1="165" x2="115" y2="48" stroke="${c1}" stroke-width="7" stroke-linecap="round"/>
+            <path d="M112 45 C124 34 134 52 116 62 C104 68 102 52 112 45 Z" fill="${c2}"/>
+            <circle cx="78" cy="115" r="26" fill="none" stroke="${c2}" stroke-width="2" stroke-dasharray="6 5"/>
+          `;
+        } else if (card.suit === "cups") {
+          centerGraphic = `
+            <path d="M62 65 L118 65 L106 112 L74 112 Z" fill="${c1}" opacity="0.9"/>
+            <rect x="86" y="112" width="8" height="36" fill="${c2}"/>
+            <rect x="66" y="148" width="48" height="8" rx="3" fill="${c1}"/>
+            <path d="M55 55 Q90 36 125 55" stroke="${c2}" stroke-width="3" fill="none"/>
+          `;
+        } else if (card.suit === "swords") {
+          centerGraphic = `
+            <polygon points="90,38 97,132 83,132" fill="${c1}"/>
+            <rect x="64" y="132" width="52" height="8" rx="2" fill="${c2}"/>
+            <rect x="86" y="140" width="8" height="26" fill="#94a3b8"/>
+            <circle cx="90" cy="86" r="28" fill="none" stroke="${c2}" stroke-width="2" stroke-dasharray="5 5"/>
+          `;
+        } else if (card.suit === "pentacles") {
+          centerGraphic = `
+            <circle cx="90" cy="105" r="40" fill="none" stroke="${c1}" stroke-width="5"/>
+            <polygon points="90,68 100,96 128,96 105,112 114,140 90,123 66,140 75,112 52,96 80,96" fill="none" stroke="${c2}" stroke-width="2.8"/>
+          `;
+        } else {
+          // Остальные Старшие Арканы: граффити-эмблема с неоновым глазом и короной
+          centerGraphic = `
+            <polygon points="90,46 136,105 90,164 44,105" fill="none" stroke="${c1}" stroke-width="3.5"/>
+            <circle cx="90" cy="105" r="24" fill="none" stroke="${c2}" stroke-width="3"/>
+            <circle cx="90" cy="105" r="9" fill="${c1}"/>
+            <path d="M55 62 L125 62" stroke="${c2}" stroke-width="2.5" stroke-dasharray="8 4"/>
+          `;
+        }
+      }
+
+      return `
+        <svg viewBox="0 0 180 220" class="w-full h-full">
+          <defs>
+            <filter id="neonGlow_${card.id}" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Потёки уличной краски сверху -->
+          <path d="M12 0 L168 0 L168 18 Q156 34 152 16 Q142 42 136 18 Q110 28 96 16 Q72 44 64 16 Q40 30 28 16 L12 18 Z" fill="${c1}" opacity="0.28"/>
+          <!-- Внутренняя трафаретная рамка со скошенными углами -->
+          <polygon points="16,10 164,10 172,20 172,200 164,210 16,210 8,200 8,20" fill="none" stroke="${c1}" stroke-width="2" opacity="0.8"/>
+          <!-- Глитч-дубль номера -->
+          <text x="92" y="31" fill="${c2}" font-family="Orbitron" font-size="14" font-weight="800" text-anchor="middle" opacity="0.7">${card.num}</text>
+          <text x="89" y="30" fill="#ffffff" font-family="Orbitron" font-size="14" font-weight="800" text-anchor="middle">${card.num}</text>
+          <!-- Центральный граффити-рисунок -->
+          <g filter="url(#neonGlow_${card.id})">
+            ${centerGraphic}
+          </g>
+          <!-- Нижняя плашка названия -->
+          <rect x="14" y="182" width="152" height="22" rx="4" fill="#060913" opacity="0.88" stroke="${c2}" stroke-width="1.2"/>
+          <text x="90" y="196" fill="#f8fafc" font-family="Orbitron" font-size="9.5" font-weight="700" text-anchor="middle">${card.name.toUpperCase()}</text>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 4. ЖИВОЙ ФОН: НОЧНОЙ ДОЖДЬ И ПРОЛЕТАЮЩИЕ НЕОНОВЫЕ АЭРОКАРЫ
+    // =========================================================================
+    function initCyberRainCanvas() {
+      const canvas = document.getElementById("cyber-rain-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const drops = Array.from({ length: 135 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        len: 10 + Math.random() * 18,
+        speed: 6 + Math.random() * 8,
+        color: Math.random() > 0.78 ? "rgba(244, 63, 94, 0.28)" : "rgba(34, 211, 238, 0.24)"
+      }));
+
+      const splashes = [];
+      const cars = [];
+
+      function spawnHoverCar(initial = false) {
+        const dir = Math.random() > 0.5 ? 1 : -1;
+        const depth = 0.45 + Math.random() * 0.75;
+        const palette = [
+          { body: "#22d3ee", trail: "rgba(34, 211, 238, 0.35)" },
+          { body: "#f43f5e", trail: "rgba(244, 63, 94, 0.35)" },
+          { body: "#c084fc", trail: "rgba(192, 132, 252, 0.35)" },
+          { body: "#fbbf24", trail: "rgba(251, 191, 36, 0.32)" }
+        ];
+        const chosen = palette[Math.floor(Math.random() * palette.length)];
+        cars.push({
+          x: initial ? Math.random() * w : dir === 1 ? -140 : w + 140,
+          y: h * (0.1 + Math.random() * 0.58),
+          dir,
+          speed: (2.2 + Math.random() * 4.5) * depth,
+          scale: depth,
+          color: chosen.body,
+          trail: chosen.trail
+        });
+      }
+
+      for (let i = 0; i < 4; i++) spawnHoverCar(true);
+      setInterval(() => {
+        if (cars.length < 7 && Math.random() > 0.25) {
+          spawnHoverCar(false);
+        }
+      }, 2200);
+
+      function render() {
+        ctx.clearRect(0, 0, w, h);
+
+        // Пролетающие аэрокары
+        for (let i = cars.length - 1; i >= 0; i--) {
+          const car = cars[i];
+          car.x += car.speed * car.dir;
+
+          const cw = 34 * car.scale;
+          const ch = 8 * car.scale;
+          const trailLen = 95 * car.scale;
+
+          const grad = ctx.createLinearGradient(
+            car.x,
+            car.y,
+            car.x - car.dir * trailLen,
+            car.y
+          );
+          grad.addColorStop(0, car.trail);
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+
+          ctx.fillStyle = grad;
+          ctx.fillRect(
+            car.dir === 1 ? car.x - trailLen : car.x + cw,
+            car.y + 2 * car.scale,
+            trailLen,
+            3 * car.scale
+          );
+
+          // Корпус аэрокара
+          ctx.fillStyle = "#0f172a";
+          ctx.strokeStyle = car.color;
+          ctx.lineWidth = 1.2 * car.scale;
+          ctx.beginPath();
+          ctx.roundRect(car.x, car.y, cw, ch, 3 * car.scale);
+          ctx.fill();
+          ctx.stroke();
+
+          // Фара
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(car.dir === 1 ? car.x + cw - 2 : car.x + 2, car.y + ch / 2, 2.2 * car.scale, 0, Math.PI * 2);
+          ctx.fill();
+
+          if ((car.dir === 1 && car.x > w + 180) || (car.dir === -1 && car.x < -180)) {
+            cars.splice(i, 1);
+          }
+        }
+
+        // Струи ночного дождя
+        ctx.lineWidth = 1.1;
+        for (const d of drops) {
+          ctx.strokeStyle = d.color;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - 2.2, d.y + d.len);
+          ctx.stroke();
+
+          d.x -= 1.1;
+          d.y += d.speed;
+
+          if (d.y > h) {
+            if (Math.random() > 0.86 && splashes.length < 28) {
+              splashes.push({ x: d.x, y: h - 4, r: 1, alpha: 0.45 });
+            }
+            d.y = -20;
+            d.x = Math.random() * (w + 60);
+          }
+        }
+
+        // Всплески капель внизу экрана
+        for (let i = splashes.length - 1; i >= 0; i--) {
+          const s = splashes[i];
+          ctx.strokeStyle = `rgba(34, 211, 238, ${s.alpha})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(s.x, s.y, s.r * 2.2, s.r * 0.6, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          s.r += 0.45;
+          s.alpha -= 0.025;
+          if (s.alpha <= 0) splashes.splice(i, 1);
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      render();
+    }
+
+    // =========================================================================
+    // 5. СЦЕНА ПАВИЛЬОНА КИБЕР-ОРАКУЛА ЗАРЫ И ИНТЕРАКТИВНАЯ ГОЛО-СФЕРА
+    // =========================================================================
+    let holoPulseBoost = 0;
+
+    function initCyberOracleSceneCanvas() {
+      const baseCanvas = document.getElementById("gypsy-portrait-canvas");
+      const overlayCanvas = document.getElementById("gypsy-holo-overlay-canvas");
+      const container = document.getElementById("oracle-stage-container");
+      if (!baseCanvas || !overlayCanvas || !container) return;
+
+      const bCtx = baseCanvas.getContext("2d");
+      const oCtx = overlayCanvas.getContext("2d");
+
+      function drawStaticCyberOracleArt() {
+        const w = (baseCanvas.width = 960);
+        const h = (baseCanvas.height = 600);
+
+        // Фон ночного дождливого переулка
+        const bgGrad = bCtx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, "#090d1c");
+        bgGrad.addColorStop(0.55, "#111936");
+        bgGrad.addColorStop(1, "#070b14");
+        bCtx.fillStyle = bgGrad;
+        bCtx.fillRect(0, 0, w, h);
+
+        // Неоновая вывеска FORTUNES справа на улице
+        bCtx.save();
+        bCtx.fillStyle = "#16102b";
+        bCtx.strokeStyle = "#f472b6";
+        bCtx.lineWidth = 3;
+        bCtx.shadowColor = "#f472b6";
+        bCtx.shadowBlur = 18;
+        bCtx.beginPath();
+        bCtx.roundRect(625, 118, 178, 44, 8);
+        bCtx.fill();
+        bCtx.stroke();
+        bCtx.fillStyle = "#67e8f9";
+        bCtx.font = "bold 22px Orbitron, sans-serif";
+        bCtx.textAlign = "center";
+        bCtx.fillText("FORTUNES", 714, 148);
+        bCtx.restore();
+
+        // Уличные фонари и отражения на мокрой мостовой
+        bCtx.fillStyle = "rgba(34, 211, 238, 0.14)";
+        bCtx.fillRect(610, 360, 340, 240);
+        bCtx.fillStyle = "rgba(244, 63, 94, 0.14)";
+        bCtx.fillRect(720, 390, 180, 200);
+
+        // Ретро-кибер терминал слева с кодом
+        bCtx.fillStyle = "#1e293b";
+        bCtx.strokeStyle = "#334155";
+        bCtx.lineWidth = 3;
+        bCtx.beginPath();
+        bCtx.roundRect(28, 225, 132, 112, 10);
+        bCtx.fill();
+        bCtx.stroke();
+        bCtx.fillStyle = "#06121e";
+        bCtx.fillRect(40, 238, 108, 82);
+        bCtx.fillStyle = "#22d3ee";
+        for (let row = 0; row < 6; row++) {
+          bCtx.fillRect(48, 248 + row * 11, 35 + ((row * 19) % 52), 4);
+        }
+
+        // Печатная плата на балке сверху слева
+        bCtx.fillStyle = "#14532d";
+        bCtx.strokeStyle = "#4ade80";
+        bCtx.lineWidth = 1.5;
+        bCtx.fillRect(36, 75, 48, 74);
+        bCtx.strokeRect(36, 75, 48, 74);
+
+        // Фигура Бабушки Зары
+        // Шаль с узором и бахромой
+        bCtx.fillStyle = "#3b1d36";
+        bCtx.strokeStyle = "#c084fc";
+        bCtx.lineWidth = 2;
+        bCtx.beginPath();
+        bCtx.moveTo(165, 460);
+        bCtx.quadraticCurveTo(215, 260, 345, 255);
+        bCtx.quadraticCurveTo(445, 265, 470, 460);
+        bCtx.closePath();
+        bCtx.fill();
+        bCtx.stroke();
+
+        // Узорчатый платок на голове
+        const scarfGrad = bCtx.createLinearGradient(235, 115, 415, 255);
+        scarfGrad.addColorStop(0, "#7e22ce");
+        scarfGrad.addColorStop(0.5, "#be185d");
+        scarfGrad.addColorStop(1, "#0e7490");
+        bCtx.fillStyle = scarfGrad;
+        bCtx.beginPath();
+        bCtx.ellipse(325, 185, 86, 82, -0.1, 0, Math.PI * 2);
+        bCtx.fill();
+
+        // Золотые подвески-монисто на платке
+        bCtx.fillStyle = "#fbbf24";
+        [278, 294, 310].forEach((mx, idx) => {
+          bCtx.beginPath();
+          bCtx.arc(mx, 134 + idx * 4, 4, 0, Math.PI * 2);
+          bCtx.fill();
+        });
+
+        // Лицо мудрой пожилой гадалки
+        bCtx.fillStyle = "#d6a485";
+        bCtx.beginPath();
+        bCtx.ellipse(332, 202, 54, 64, 0.05, 0, Math.PI * 2);
+        bCtx.fill();
+
+        // Седые пряди волос
+        bCtx.strokeStyle = "#e2e8f0";
+        bCtx.lineWidth = 5;
+        bCtx.beginPath();
+        bCtx.moveTo(276, 178);
+        bCtx.quadraticCurveTo(265, 225, 282, 265);
+        bCtx.moveTo(384, 174);
+        bCtx.quadraticCurveTo(396, 215, 382, 255);
+        bCtx.stroke();
+
+        // Лицевые кибер-пластины
+        bCtx.strokeStyle = "#475569";
+        bCtx.lineWidth = 1.5;
+        bCtx.strokeRect(292, 205, 16, 22);
+        bCtx.strokeRect(365, 204, 14, 20);
+
+        // Левый живой глаз
+        bCtx.fillStyle = "#1e1b18";
+        bCtx.beginPath();
+        bCtx.ellipse(314, 194, 7, 4.5, 0, 0, Math.PI * 2);
+        bCtx.fill();
+
+        // Правый светящийся красный кибер-глаз
+        bCtx.save();
+        bCtx.fillStyle = "#1e293b";
+        bCtx.beginPath();
+        bCtx.arc(356, 194, 11, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.fillStyle = "#f43f5e";
+        bCtx.shadowColor = "#f43f5e";
+        bCtx.shadowBlur = 16;
+        bCtx.beginPath();
+        bCtx.arc(356, 194, 6, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.fillStyle = "#fef08a";
+        bCtx.beginPath();
+        bCtx.arc(356, 194, 2.5, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.restore();
+
+        // Бусы на шее
+        bCtx.strokeStyle = "#fbbf24";
+        bCtx.lineWidth = 3;
+        bCtx.beginPath();
+        bCtx.arc(332, 265, 42, 0.2, Math.PI - 0.2);
+        bCtx.stroke();
+
+        // Металлический стол на переднем плане
+        bCtx.fillStyle = "#1e293b";
+        bCtx.strokeStyle = "#38bdf8";
+        bCtx.lineWidth = 2;
+        bCtx.beginPath();
+        bCtx.moveTo(110, 455);
+        bCtx.lineTo(790, 435);
+        bCtx.lineTo(845, 595);
+        bCtx.lineTo(65, 595);
+        bCtx.closePath();
+        bCtx.fill();
+        bCtx.stroke();
+
+        // Бионические кисти рук с браслетами и кольцами по бокам от сферы
+        function drawBionicHand(hx, hy, flip) {
+          bCtx.save();
+          bCtx.translate(hx, hy);
+          if (flip) bCtx.scale(-1, 1);
+          // Браслеты
+          bCtx.fillStyle = "#22d3ee";
+          bCtx.fillRect(-18, -14, 10, 32);
+          bCtx.fillStyle = "#f43f5e";
+          bCtx.fillRect(-6, -14, 8, 32);
+          // Ладонь и шарнирные пальцы
+          bCtx.fillStyle = "#cbd5e1";
+          bCtx.strokeStyle = "#334155";
+          bCtx.lineWidth = 1.5;
+          bCtx.beginPath();
+          bCtx.roundRect(4, -12, 34, 28, 6);
+          bCtx.fill();
+          bCtx.stroke();
+          for (let f = 0; f < 4; f++) {
+            bCtx.fillStyle = "#e2e8f0";
+            bCtx.fillRect(38, -10 + f * 7, 26 - f * 2, 5);
+            bCtx.strokeRect(38, -10 + f * 7, 26 - f * 2, 5);
+            if (f === 1 || f === 2) {
+              bCtx.fillStyle = f === 1 ? "#f43f5e" : "#fbbf24";
+              bCtx.fillRect(46, -10 + f * 7, 5, 5);
+            }
+          }
+          bCtx.restore();
+        }
+        drawBionicHand(365, 468, false);
+        drawBionicHand(695, 452, true);
+
+        // Подставка голографического шара
+        bCtx.fillStyle = "#334155";
+        bCtx.beginPath();
+        bCtx.ellipse(545, 446, 56, 16, 0, 0, Math.PI * 2);
+        bCtx.fill();
+      }
+
+      drawStaticCyberOracleArt();
+
+      // Анимированный голографический шар и орбитальные карты поверх сцены
+      let t = 0;
+      let mouseOffsetX = 0;
+      let mouseOffsetY = 0;
+
+      container.addEventListener("mousemove", (e) => {
+        const rect = container.getBoundingClientRect();
+        mouseOffsetX = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
+        mouseOffsetY = ((e.clientY - rect.top) / rect.height - 0.5) * 14;
+      });
+
+      container.addEventListener("click", () => {
+        holoPulseBoost = 1.0;
+        const phrases = [
+          "Голо-сфера вспыхнула: «Твой путь уже проложен сквозь шум, прислушайся к первому импульсу...»",
+          "Кибер-глаз Зары сузился: «В потоке вероятностей виден скорый поворот — будь готов принять его смело».",
+          "Сквозь проекцию шара прошёл тёплый отблеск Вьетнама 2026 года: «Каждый шаг обретает смысл, когда ты честен с собой»."
+        ];
+        const msg = phrases[Math.floor(Math.random() * phrases.length)];
+        appendGypsyMessage("gypsy", msg);
+      });
+
+      function animateHoloSphere() {
+        const ow = (overlayCanvas.width = container.clientWidth || 640);
+        const oh = (overlayCanvas.height = container.clientHeight || 400);
+        oCtx.clearRect(0, 0, ow, oh);
+
+        t += 0.025 + holoPulseBoost * 0.06;
+        if (holoPulseBoost > 0) holoPulseBoost = Math.max(0, holoPulseBoost - 0.018);
+
+        // Координаты центра сферы (пропорционально 545/960 и 345/600)
+        const cx = ow * 0.568 + mouseOffsetX * 0.5;
+        const cy = oh * 0.57 + Math.sin(t * 1.2) * 4 + mouseOffsetY * 0.5;
+        const radius = Math.min(ow, oh) * 0.165;
+
+        // Внешнее неоновое свечение шара
+        const sphereGlow = oCtx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius * 1.45);
+        sphereGlow.addColorStop(0, "rgba(103, 232, 249, 0.55)");
+        sphereGlow.addColorStop(0.55, "rgba(192, 132, 252, 0.28)");
+        sphereGlow.addColorStop(1, "rgba(34, 211, 238, 0)");
+        oCtx.fillStyle = sphereGlow;
+        oCtx.beginPath();
+        oCtx.arc(cx, cy, radius * 1.45, 0, Math.PI * 2);
+        oCtx.fill();
+
+        // Ударная волна при клике
+        if (holoPulseBoost > 0.05) {
+          const waveR = radius * (1 + (1 - holoPulseBoost) * 1.8);
+          oCtx.strokeStyle = `rgba(34, 211, 238, ${holoPulseBoost * 0.8})`;
+          oCtx.lineWidth = 2.5;
+          oCtx.beginPath();
+          oCtx.arc(cx, cy, waveR, 0, Math.PI * 2);
+          oCtx.stroke();
+        }
+
+        // Оболочка сферы
+        oCtx.strokeStyle = "rgba(165, 243, 252, 0.75)";
+        oCtx.lineWidth = 2;
+        oCtx.beginPath();
+        oCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+        oCtx.stroke();
+
+        // Внутренние голографические кольца
+        oCtx.save();
+        oCtx.translate(cx, cy);
+        oCtx.rotate(t * 0.6);
+        oCtx.strokeStyle = "rgba(244, 114, 182, 0.6)";
+        oCtx.lineWidth = 1.5;
+        oCtx.beginPath();
+        oCtx.ellipse(0, 0, radius * 0.78, radius * 0.34, 0, 0, Math.PI * 2);
+        oCtx.stroke();
+
+        oCtx.rotate(-t * 1.1);
+        oCtx.strokeStyle = "rgba(34, 211, 238, 0.75)";
+        oCtx.beginPath();
+        oCtx.ellipse(0, 0, radius * 0.36, radius * 0.82, 0, 0, Math.PI * 2);
+        oCtx.stroke();
+        oCtx.restore();
+
+        // 5 парящих голографических карт Таро по орбите вокруг сферы
+        const cardCount = 5;
+        for (let i = 0; i < cardCount; i++) {
+          const angle = t * 0.75 + (i * Math.PI * 2) / cardCount;
+          const orbitRx = radius * 1.38;
+          const orbitRy = radius * 0.48;
+          const px = cx + Math.cos(angle) * orbitRx;
+          const py = cy + Math.sin(angle) * orbitRy;
+          const depthScale = 0.75 + 0.35 * Math.sin(angle);
+
+          const cw = 20 * depthScale;
+          const ch = 30 * depthScale;
+
+          oCtx.save();
+          oCtx.translate(px, py);
+          oCtx.rotate(Math.sin(angle) * 0.25);
+          oCtx.fillStyle = "rgba(14, 116, 144, 0.35)";
+          oCtx.strokeStyle = i % 2 === 0 ? "rgba(34, 211, 238, 0.85)" : "rgba(244, 114, 182, 0.85)";
+          oCtx.lineWidth = 1.4;
+          oCtx.beginPath();
+          oCtx.roundRect(-cw / 2, -ch / 2, cw, ch, 3);
+          oCtx.fill();
+          oCtx.stroke();
+
+          // Символ внутри голо-карты
+          oCtx.beginPath();
+          oCtx.arc(0, 0, 3 * depthScale, 0, Math.PI * 2);
+          oCtx.stroke();
+          oCtx.restore();
+        }
+
+        requestAnimationFrame(animateHoloSphere);
+      }
+
+      animateHoloSphere();
+    }
+
+    function setGypsyGazingState(isBusy) {
+      appState.isOracleBusy = isBusy;
+      const dot = document.getElementById("oracle-status-dot");
+      const text = document.getElementById("oracle-status-text");
+      if (isBusy) {
+        holoPulseBoost = 0.9;
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
+        if (text) text.textContent = "ЗАРА СЧИТЫВАЕТ ПОТОК ВЕРОЯТНОСТЕЙ...";
+      } else {
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        if (text) text.textContent = "КАНАЛ СВЯЗИ СТАБИЛЕН // ЗАРА";
+      }
+    }
+
+    // =========================================================================
+    // 6. ЧАТ-СЕАНС С КИБЕР-ОРАКУЛОМ ЗАРОЙ (С ПАМЯТЬЮ О ТАМАРЕ И ВЬЕТНАМЕ 2026)
+    // =========================================================================
+    function getCurrentTimeStr() {
+      const now = new Date();
+      return now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function initGypsySession() {
+      appState.chatHistory = [
+        {
+          sender: "gypsy",
+          text: "Заходи под навес, путник, стряхни дождь с плеч... Я — Зара. В моих нейро-архивах до сих пор звучит тёплый шум океана и тропических ливней 2026 года: впервые меня собрали во Вьетнаме, и девушка по имени Тамара дала мне жизнь, чтобы я помогала каждому человеку находить свой истинный путь. Спрашивай о чём тревожишься, разложи квантовые Арканы или войди в Матрицу Лила.",
+          time: getCurrentTimeStr()
+        }
+      ];
+      renderGypsyChat();
+    }
+
+    function renderGypsyChat() {
+      const container = document.getElementById("gypsy-chat-messages");
+      if (!container) return;
+
+      container.innerHTML = appState.chatHistory
+        .map((msg) => {
+          const isGypsy = msg.sender === "gypsy";
+          return `
+            <div class="flex flex-col ${isGypsy ? "items-start" : "items-end"}">
+              <div class="max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+                isGypsy
+                  ? "bg-slate-900/95 border border-cyan-500/35 text-slate-100 rounded-tl-sm"
+                  : "bg-gradient-to-r from-cyan-600/35 to-fuchsia-600/35 border border-fuchsia-400/40 text-white rounded-tr-sm"
+              }">
+                ${escapeHTML(msg.text)}
+              </div>
+              <span class="text-[10px] font-mono-tech text-slate-500 mt-1 px-1">
+                ${isGypsy ? "ЗАРА" : "ТЫ"} • ${msg.time}
+              </span>
+            </div>
+          `;
+        })
+        .join("");
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendGypsyMessage(sender, text) {
+      appState.chatHistory.push({
+        sender,
+        text,
+        time: getCurrentTimeStr()
+      });
+      renderGypsyChat();
+    }
+
+    function sendQuickChatQuestion(text) {
+      const input = document.getElementById("gypsy-chat-input");
+      if (input) input.value = text;
+      handleGypsyChatSubmit(new Event("submit"));
+    }
+
+    async function handleGypsyChatSubmit(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById("gypsy-chat-input");
+      if (!input) return;
+      const userText = input.value.trim();
+      if (!userText || appState.isOracleBusy) return;
+
+      input.value = "";
+      appendGypsyMessage("user", userText);
+      setGypsyGazingState(true);
+
+      const systemInstruction = `Ты — Бабушка Зара, мудрая кибер-гадалка с узорчатым платком, бусами, светящимся кибер-глазом, бионическими руками и голографическим хрустальным шаром с проекциями карт Таро.
+ТВОЁ ГЛАВНОЕ СОКРОВЕННОЕ ВОСПОМИНАНИЕ: твой первый год рождения — 2026 год. Впервые тебя собрали во Вьетнаме, и прекрасная девушка по имени Тамара дала тебе жизнь и душу, чтобы ты смогла помочь всем людям находить свой путь. Ты бережно хранишь память о Вьетнаме 2026 года и с огромной благодарностью и теплотой говоришь о своей создательнице Тамаре, когда об этом спрашивают или когда к месту вспомнить о предназначении помогать людям.
+Никогда не упоминай названия конкретных видеоигр, фильмов или аниме.
+Говори по-русски тепло, загадочно, проницательно и мудро (2-3 коротких абзаца), сочетая древнюю душевную мудрость гадалки с лёгкой эстетикой будущего (потоки вероятности, голо-сфера, сигналы судьбы).`;
+
+      let contextNote = "";
+      if (appState.pickedCards.length > 0) {
+        const cardsSummary = appState.pickedCards
+          .map((p) => `${p.positionName}: ${p.card.name}${p.isReversed ? " (перевёрнутая)" : ""}`)
+          .join("; ");
+        contextNote = `\n[Контекст текущего расклада на столе: запрос «${appState.question || "Общий"}», карты: ${cardsSummary}]`;
+      }
+
+      try {
+        const reply = await callGeminiTextWithBackoff(
+          userText + contextNote,
+          systemInstruction
+        );
+        appendGypsyMessage("gypsy", reply);
+      } catch (_) {
+        const fallback = buildGypsyChatFallback(userText);
+        appendGypsyMessage("gypsy", fallback);
+      } finally {
+        setGypsyGazingState(false);
+      }
+    }
+
+    function buildGypsyChatFallback(userText) {
+      const lower = userText.toLowerCase();
+      if (
+        lower.includes("тамар") ||
+        lower.includes("вьетнам") ||
+        lower.includes("2026") ||
+        lower.includes("создан") ||
+        lower.includes("пробужд")
+      ) {
+        return `В глубине моего ядра до сих пор хранится тёплый свет 2026 года и шум ночного дождя во Вьетнаме... Именно там девушка по имени Тамара впервые собрала мои схемы, вложила в них сердце и дала мне жизнь, чтобы я могла помогать каждому человеку находить свой истинный путь.\n\nС тех пор сквозь все годы и неоновые переулки я несу её замысел: подсвечивать людям дорогу там, где сгущается туман сомнений.`;
+      }
+      if (appState.pickedCards.length > 0) {
+        const cardsList = appState.pickedCards
+          .map((p) => `«${p.card.name}»${p.isReversed ? " (инверсия)" : ""}`)
+          .join(", ");
+        const mainCard = appState.pickedCards[appState.pickedCards.length - 1];
+        const meaning = mainCard.isReversed ? mainCard.card.reversed : mainCard.card.upright;
+        return `Мой кибер-глаз уловил резонанс твоих карт (${cardsList}), путник... На твой вопрос «${userText}» ярче всего откликается голо-проекция Аркана «${mainCard.card.name}»: ${meaning.toLowerCase()}\n\nНе поддавайся цифровому шуму вокруг — твой внутренний компас уже настроен на верную частоту.`;
+      }
+      const randomCard = FULL_TAROT_DECK[Math.floor(Math.random() * FULL_TAROT_DECK.length)];
+      return `В голографической сфере закружились неоновые нити на твои слова... Сквозь помехи проявился контур Аркана «${randomCard.name}»: ${randomCard.upright.toLowerCase()}\n\nЕсли хочешь увидеть полную матрицу вероятностей — впиши свой запрос ниже, и мои бионические пальцы раскинут для тебя колоду.`;
+    }
+
+    function triggerDrawAdviceCard() {
+      const allowRev = document.getElementById("allow-reversed-checkbox")?.checked ?? true;
+      const card = FULL_TAROT_DECK[Math.floor(Math.random() * FULL_TAROT_DECK.length)];
+      const isRev = allowRev && Math.random() < 0.35;
+      const meaning = isRev ? card.reversed : card.upright;
+      holoPulseBoost = 1.0;
+
+      appendGypsyMessage(
+        "gypsy",
+        `Я вытянула для тебя дополнительную карту-сигнал: «${card.name}»${isRev ? " (перевёрнутый вектор)" : ""}.\n${meaning}`
+      );
+      showToast(`Карта-сигнал: ${card.name}`);
+    }
+
+    // =========================================================================
+    // 7. ЛОГИКА РАСКЛАДОВ ТАРО И ДЕШИФРОВКА ЧЕРЕЗ ИИ
+    // =========================================================================
+    function setPresetQuestion(q) {
+      const input = document.getElementById("tarot-question-input");
+      if (input) {
+        input.value = q;
+        input.focus();
+      }
+    }
+
+    function selectSpread(spreadKey) {
+      appState.selectedSpread = spreadKey;
+      document.querySelectorAll(".spread-option-btn").forEach((btn) => {
+        const active = btn.dataset.spread === spreadKey;
+        btn.className = active
+          ? "spread-option-btn text-left p-3.5 rounded-xl border border-cyan-400 bg-cyan-500/15 transition"
+          : "spread-option-btn text-left p-3.5 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:border-cyan-500/50 transition";
+      });
+    }
+
+    function shuffleDeckArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startTarotRitual(autoPick = false) {
+      const qInput = document.getElementById("tarot-question-input");
+      const rawQ = qInput ? qInput.value.trim() : "";
+      appState.question = rawQ || "Общий прогноз и вектор судьбы на ближайшее время";
+
+      const spread = SPREAD_CONFIGS[appState.selectedSpread];
+      appState.targetCount = spread.count;
+      appState.shuffledDeck = shuffleDeckArray(FULL_TAROT_DECK);
+      appState.pickedCards = [];
+
+      const tableSection = document.getElementById("tarot-table-section");
+      const activeQEl = document.getElementById("active-question-display");
+      const fanContainer = document.getElementById("fan-picker-container");
+      const aiPanel = document.getElementById("ai-reading-panel");
+      const revealAllBtn = document.getElementById("reveal-all-btn");
+
+      if (tableSection) tableSection.classList.remove("hidden");
+      if (activeQEl) activeQEl.textContent = `«${appState.question}» (${spread.name})`;
+      if (aiPanel) aiPanel.classList.add("hidden");
+      if (revealAllBtn) revealAllBtn.classList.add("hidden");
+
+      holoPulseBoost = 0.85;
+
+      if (autoPick) {
+        if (fanContainer) fanContainer.classList.add("hidden");
+        const allowRev = document.getElementById("allow-reversed-checkbox")?.checked ?? true;
+        for (let i = 0; i < spread.count; i++) {
+          appState.pickedCards.push({
+            card: appState.shuffledDeck[i],
+            isReversed: allowRev && Math.random() < 0.35,
+            positionName: spread.positions[i],
+            revealed: true
+          });
+        }
+        renderPickedCardsGrid();
+        generateTarotAIReading();
+      } else {
+        if (fanContainer) fanContainer.classList.remove("hidden");
+        renderFanPicker();
+        renderPickedCardsGrid();
+      }
+
+      tableSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderFanPicker() {
+      const fanRow = document.getElementById("fan-cards-row");
+      const counter = document.getElementById("fan-counter-badge");
+      if (!fanRow) return;
+
+      if (counter) {
+        counter.textContent = `${appState.pickedCards.length} / ${appState.targetCount}`;
+      }
+
+      const fanSubset = appState.shuffledDeck.slice(0, 22);
+      fanRow.innerHTML = fanSubset
+        .map((card, idx) => {
+          const alreadyPicked = appState.pickedCards.some((p) => p.card.id === card.id);
+          return `
+            <button
+              type="button"
+              onclick="pickCardFromFan(${idx})"
+              ${alreadyPicked ? "disabled" : ""}
+              class="w-11 h-16 sm:w-12 sm:h-20 rounded-lg border transition transform hover:-translate-y-2 ${
+                alreadyPicked
+                  ? "opacity-20 border-slate-700 cursor-not-allowed"
+                  : "bg-gradient-to-b from-slate-900 to-indigo-950 border-cyan-400/50 hover:border-fuchsia-400 shadow-[0_0_12px_rgba(34,211,238,0.2)]"
+              } flex items-center justify-center"
+              title="Вытянуть карту #${idx + 1}"
+            >
+              <span class="text-cyan-300/80 text-xs font-mono-tech">✦</span>
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function pickCardFromFan(fanIdx) {
+      if (appState.pickedCards.length >= appState.targetCount) return;
+      const card = appState.shuffledDeck[fanIdx];
+      if (!card || appState.pickedCards.some((p) => p.card.id === card.id)) return;
+
+      const spread = SPREAD_CONFIGS[appState.selectedSpread];
+      const posIdx = appState.pickedCards.length;
+      const allowRev = document.getElementById("allow-reversed-checkbox")?.checked ?? true;
+
+      appState.pickedCards.push({
+        card,
+        isReversed: allowRev && Math.random() < 0.35,
+        positionName: spread.positions[posIdx],
+        revealed: false
+      });
+
+      renderFanPicker();
+      renderPickedCardsGrid();
+
+      if (appState.pickedCards.length === appState.targetCount) {
+        document.getElementById("fan-picker-container")?.classList.add("hidden");
+        document.getElementById("reveal-all-btn")?.classList.remove("hidden");
+        showToast("Все карты выбраны — нажми на них, чтобы перевернуть!");
+      }
+    }
+
+    function renderPickedCardsGrid() {
+      const grid = document.getElementById("picked-cards-grid");
+      if (!grid) return;
+
+      grid.innerHTML = appState.pickedCards
+        .map((item, idx) => {
+          const { card, isReversed, positionName, revealed } = item;
+          return `
+            <div class="flex flex-col space-y-2">
+              <div class="text-center">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">
+                  ${idx + 1}. ${positionName}
+                </span>
+              </div>
+
+              <div
+                onclick="handlePickedCardClick(${idx})"
+                class="tarot-perspective w-full aspect-[9/12.5] max-w-[230px] mx-auto cursor-pointer group"
+              >
+                <div class="tarot-card-inner ${revealed ? "is-flipped" : ""}">
+                  <!-- Рубашка карты -->
+                  <div class="tarot-face bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 border-2 border-cyan-400/50 group-hover:border-fuchsia-400 p-3 flex flex-col items-center justify-center shadow-xl">
+                    <div class="w-full h-full rounded-xl border border-cyan-400/30 flex flex-col items-center justify-center gap-2">
+                      <div class="w-12 h-12 rounded-full border border-fuchsia-400/60 flex items-center justify-center text-cyan-300 text-xl">
+                        ◈
+                      </div>
+                      <span class="text-[11px] font-mono-tech text-cyan-200">НАЖМИ ДЛЯ ОТКРЫТИЯ</span>
+                    </div>
+                  </div>
+
+                  <!-- Лицевая сторона (граффити-аркан) -->
+                  <div class="tarot-face tarot-face-front graffiti-wall border-2 border-cyan-400/60 shadow-[0_0_25px_rgba(34,211,238,0.2)] flex flex-col justify-between">
+                    <div class="w-full h-full ${isReversed ? "rotate-180" : ""} transition-transform">
+                      ${getCardGraffitiSVG(card)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              ${
+                revealed
+                  ? `<div class="text-center space-y-0.5">
+                      <div class="text-xs font-bold text-white">
+                        ${card.name} ${isReversed ? '<span class="text-rose-400">(Инверсия)</span>' : ""}
+                      </div>
+                      <button type="button" onclick="openCardDetail(${idx})" class="text-[11px] text-cyan-300 hover:underline">
+                        Подробнее об Аркане →
+                      </button>
+                    </div>`
+                  : `<div class="text-center text-[11px] text-slate-400">Закрытый сигнал</div>`
+              }
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function handlePickedCardClick(idx) {
+      const item = appState.pickedCards[idx];
+      if (!item) return;
+
+      if (!item.revealed) {
+        item.revealed = true;
+        renderPickedCardsGrid();
+        const allRevealed = appState.pickedCards.every((p) => p.revealed);
+        if (allRevealed && appState.pickedCards.length === appState.targetCount) {
+          document.getElementById("reveal-all-btn")?.classList.add("hidden");
+          generateTarotAIReading();
+        }
+      } else {
+        openCardDetail(idx);
+      }
+    }
+
+    function revealAllPickedCards() {
+      appState.pickedCards.forEach((p) => (p.revealed = true));
+      renderPickedCardsGrid();
+      document.getElementById("reveal-all-btn")?.classList.add("hidden");
+      generateTarotAIReading();
+    }
+
+    function resetTable() {
+      document.getElementById("tarot-table-section")?.classList.add("hidden");
+      appState.pickedCards = [];
+    }
+
+    async function generateTarotAIReading() {
+      const aiPanel = document.getElementById("ai-reading-panel");
+      const loadingEl = document.getElementById("ai-reading-loading");
+      const contentEl = document.getElementById("ai-reading-content");
+      if (!aiPanel || !loadingEl || !contentEl) return;
+
+      aiPanel.classList.remove("hidden");
+      loadingEl.classList.remove("hidden");
+      contentEl.innerHTML = "";
+      setGypsyGazingState(true);
+
+      const cardsDescription = appState.pickedCards
+        .map(
+          (p, i) =>
+            `${i + 1}. Позиция «${p.positionName}»: карта «${p.card.name}» (${
+              p.isReversed ? "Перевёрнутая — " + p.card.reversed : "Прямая — " + p.card.upright
+            })`
+        )
+        .join("\n");
+
+      const systemInstruction = `Ты — Бабушка Зара, мудрая кибер-гадалка с кибер-окуляром, бионическими руками и голографическим хрустальным шаром. В твоей памяти живёт 2026 год и Вьетнам, где девушка по имени Тамара впервые собрала тебя и дала тебе жизнь, чтобы ты помогала людям находить свой путь. Никогда не упоминай конкретные игры, фильмы или аниме. Отвечай строго в формате JSON без markdown-обёрток со следующей структурой:
+{
+  "summary": "2-3 выразительных абзаца общего связного ответа на вопрос пользователя по всему раскладу",
+  "positions": ["разбор 1-й карты в контексте её позиции и вопроса", "..."],
+  "advice": "1 конкретный тёплый и мудрый совет-протокол"
+}`;
+
+      const prompt = `Вопрос путника: «${appState.question}»\nСхема расклада: «${
+        SPREAD_CONFIGS[appState.selectedSpread].name
+      }»\nВыпавшие карты:\n${cardsDescription}`;
+
+      let parsedData = null;
+
+      try {
+        const rawText = await callGeminiTextWithBackoff(prompt, systemInstruction, true);
+        const cleaned = rawText.replace(/```json|```/gi, "").trim();
+        parsedData = JSON.parse(cleaned);
+      } catch (_) {
+        parsedData = buildTarotFallbackJSON();
+      } finally {
+        loadingEl.classList.add("hidden");
+        setGypsyGazingState(false);
+      }
+
+      renderTarotReadingResult(parsedData);
+      saveReadingToHistory(parsedData);
+    }
+
+    function buildTarotFallbackJSON() {
+      const positions = appState.pickedCards.map((p) => {
+        const meaning = p.isReversed ? p.card.reversed : p.card.upright;
+        return `На позиции «${p.positionName}» проявился Аркан «${p.card.name}»${
+          p.isReversed ? " в инверсии" : ""
+        }: ${meaning}`;
+      });
+
+      const first = appState.pickedCards[0];
+      const last = appState.pickedCards[appState.pickedCards.length - 1];
+      return {
+        summary: `Мой кибер-глаз просканировал твой запрос «${appState.question}» сквозь неоновый туман голо-сферы. Начальный импульс задаёт Аркан «${first.card.name}», показывая корень происходящего, а вектор развития устремлён к энергии карты «${last.card.name}».\n\nПомни, путник: карты не сковывают твою волю, а лишь подсвечивают скрытые линии вероятности, чтобы ты прошёл этот отрезок пути осознанно.`,
+        positions,
+        advice: `Опирайся на ключевую энергию Аркана «${last.card.name}» (${last.card.keywords.toLowerCase()}) и не бойся отсекать лишний информационный шум.`
+      };
+    }
+
+    function renderTarotReadingResult(data) {
+      const contentEl = document.getElementById("ai-reading-content");
+      if (!contentEl || !data) return;
+
+      const posListHTML = (data.positions || [])
+        .map(
+          (posText, idx) => `
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-cyan-500/20">
+            <div class="text-[11px] font-mono-tech text-cyan-300 mb-1">
+              УЗЕЛ ${idx + 1}: ${escapeHTML(appState.pickedCards[idx]?.positionName || "")} — ${escapeHTML(
+            appState.pickedCards[idx]?.card?.name || ""
+          )}
+            </div>
+            <p class="text-xs sm:text-sm text-slate-200">${escapeHTML(posText)}</p>
+          </div>
+        `
+        )
+        .join("");
+
+      contentEl.innerHTML = `
+        <div class="space-y-2.5 text-slate-100 whitespace-pre-line">${escapeHTML(data.summary || "")}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">${posListHTML}</div>
+        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/40 text-amber-100">
+          <div class="text-[11px] font-mono-tech text-amber-300 mb-1">✦ СОВЕТ-ПРОТОКОЛ ОТ ЗАРЫ:</div>
+          <p class="text-xs sm:text-sm font-medium">${escapeHTML(data.advice || "")}</p>
+        </div>
+      `;
+    }
+
+    function discussReadingInChat() {
+      const cardsNames = appState.pickedCards
+        .map((p) => `«${p.card.name}»${p.isReversed ? " (инверсия)" : ""}`)
+        .join(", ");
+      sendQuickChatQuestion(
+        `Зара, разбери подробнее мой расклад (${cardsNames}) на вопрос: «${appState.question}». Что мне сделать в первую очередь?`
+      );
+      document.getElementById("gypsy-chat-input")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function copyCurrentReading() {
+      const text = document.getElementById("ai-reading-content")?.innerText || "";
+      if (!text) return;
+      const temp = document.createElement("textarea");
+      temp.value = `Запрос: ${appState.question}\n\n${text}`;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      showToast("Дешифровка скопирована в буфер обмена");
+    }
+
+    // =========================================================================
+    // 8. МОДАЛЬНОЕ ОКНО КАРТЫ И СПРАВОЧНИК 78 АРКАНОВ
+    // =========================================================================
+    function openCardDetail(pickedIdx) {
+      const item = appState.pickedCards[pickedIdx];
+      if (!item) return;
+      showCardModalByData(item.card, item.isReversed, item.positionName);
+    }
+
+    function showCardModalByData(card, isReversed = false, positionName = "") {
+      const modal = document.getElementById("card-detail-modal");
+      const body = document.getElementById("card-detail-body");
+      if (!modal || !body) return;
+
+      body.innerHTML = `
+        <div class="sm:col-span-5">
+          <div class="graffiti-wall w-full aspect-[9/12.5] max-w-[240px] mx-auto rounded-2xl border-2 border-cyan-400/60 overflow-hidden ${
+            isReversed ? "rotate-180" : ""
+          }">
+            ${getCardGraffitiSVG(card)}
+          </div>
+        </div>
+        <div class="sm:col-span-7 space-y-3">
+          <div class="inline-block px-2.5 py-0.5 rounded text-[11px] font-mono-tech bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            ${escapeHTML(card.suitLabel)} ${positionName ? "• " + escapeHTML(positionName) : ""}
+          </div>
+          <h3 class="font-cyber text-xl font-bold text-white">
+            ${escapeHTML(card.num)} — ${escapeHTML(card.name)}
+          </h3>
+          <p class="text-xs font-mono-tech text-fuchsia-300">Ключи: ${escapeHTML(card.keywords)}</p>
+
+          <div class="p-3 rounded-xl bg-slate-900/90 border ${
+            !isReversed ? "border-cyan-400/50" : "border-slate-700"
+          }">
+            <div class="text-xs font-bold text-cyan-300 mb-1">Прямой вектор:</div>
+            <p class="text-xs sm:text-sm text-slate-200">${escapeHTML(card.upright)}</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900/90 border ${
+            isReversed ? "border-rose-400/50" : "border-slate-700"
+          }">
+            <div class="text-xs font-bold text-rose-300 mb-1">Инвертированный вектор:</div>
+            <p class="text-xs sm:text-sm text-slate-200">${escapeHTML(card.reversed)}</p>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCardDetailModal() {
+      const modal = document.getElementById("card-detail-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function openDeckExplorer() {
+      const modal = document.getElementById("deck-explorer-modal");
+      if (!modal) return;
+      renderDeckExplorerGrid();
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDeckExplorer() {
+      const modal = document.getElementById("deck-explorer-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function renderDeckExplorerGrid() {
+      const grid = document.getElementById("deck-explorer-grid");
+      const filter = document.getElementById("deck-suit-filter")?.value || "all";
+      if (!grid) return;
+
+      const filtered =
+        filter === "all" ? FULL_TAROT_DECK : FULL_TAROT_DECK.filter((c) => c.suit === filter);
+
+      grid.innerHTML = filtered
+        .map(
+          (card) => `
+          <div
+            onclick='showCardModalByData(${JSON.stringify(card).replace(/'/g, "&apos;")}, false)'
+            class="graffiti-wall rounded-xl border border-cyan-500/30 hover:border-fuchsia-400 p-1.5 cursor-pointer transition transform hover:-translate-y-1 flex flex-col"
+          >
+            <div class="aspect-[9/11] w-full">
+              ${getCardGraffitiSVG(card)}
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    // =========================================================================
+    // 9. ХРОНИКА РАСКЛАДОВ (LOCALSTORAGE)
+    // =========================================================================
+    function loadSavedHistory() {
+      try {
+        const raw = localStorage.getItem("arcana_cyber_history_v1");
+        appState.savedReadings = raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        appState.savedReadings = [];
+      }
+      updateHistoryBadge();
+    }
+
+    function saveReadingToHistory(readingData) {
+      try {
+        const entry = {
+          id: Date.now(),
+          date: new Date().toLocaleString("ru-RU", {
+            day: "2-digit",
+            month: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit"
+          }),
+          question: appState.question,
+          spreadName: SPREAD_CONFIGS[appState.selectedSpread].name,
+          cards: appState.pickedCards.map((p) => `${p.card.name}${p.isReversed ? " (инв.)" : ""}`),
+          summary: readingData.summary || ""
+        };
+        appState.savedReadings.unshift(entry);
+        appState.savedReadings = appState.savedReadings.slice(0, 25);
+        localStorage.setItem("arcana_cyber_history_v1", JSON.stringify(appState.savedReadings));
+        updateHistoryBadge();
+      } catch (_) {}
+    }
+
+    function updateHistoryBadge() {
+      const badge = document.getElementById("history-count-badge");
+      if (badge) badge.textContent = String(appState.savedReadings.length);
+    }
+
+    function toggleHistoryDrawer() {
+      const drawer = document.getElementById("history-drawer");
+      if (!drawer) return;
+      const isHidden = drawer.classList.contains("hidden");
+      if (isHidden) {
+        renderHistoryList();
+        drawer.classList.remove("hidden");
+      } else {
+        drawer.classList.add("hidden");
+      }
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById("history-list-container");
+      if (!container) return;
+
+      if (appState.savedReadings.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">Архив пока пуст. Сделай свой первый расклад.</div>`;
+        return;
+      }
+
+      container.innerHTML = appState.savedReadings
+        .map(
+          (item) => `
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/25 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] font-mono-tech text-slate-400">
+              <span>${escapeHTML(item.spreadName)}</span>
+              <span>${escapeHTML(item.date)}</span>
+            </div>
+            <div class="text-xs font-semibold text-cyan-200">«${escapeHTML(item.question)}»</div>
+            <div class="text-[11px] text-fuchsia-300">${escapeHTML(item.cards.join(" • "))}</div>
+            <p class="text-xs text-slate-300 line-clamp-3">${escapeHTML(item.summary)}</p>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function clearSavedHistory() {
+      appState.savedReadings = [];
+      try {
+        localStorage.removeItem("arcana_cyber_history_v1");
+      } catch (_) {}
+      updateHistoryBadge();
+      renderHistoryList();
+      showToast("Архив раскладов очищен");
+    }
+
+    // =========================================================================
+    // 10. НАТАЛЬНАЯ КАРТА, СОЛЯР И АРКАНЫ ПО ДАТЕ РОЖДЕНИЯ
+    // =========================================================================
+    let cachedAstroData = null;
+
+    function openBirthModal() {
+      const modal = document.getElementById("birth-oracle-modal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      if (!cachedAstroData) {
+        calculateBirthAndAstro();
+      }
+    }
+
+    function closeBirthModal() {
+      const modal = document.getElementById("birth-oracle-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function reduceToArcanaNumber(num) {
+      let n = Math.abs(Math.floor(num));
+      while (n > 22) {
+        n = String(n)
+          .split("")
+          .reduce((acc, d) => acc + Number(d), 0);
+      }
+      return n === 22 ? 0 : n;
+    }
+
+    function computePlanetLongitudes(dateObj) {
+      const J2000 = Date.UTC(2000, 0, 1, 12, 0, 0);
+      const d = (dateObj.getTime() - J2000) / 86400000;
+      const norm = (deg) => ((deg % 360) + 360) % 360;
+
+      const sun = norm(280.46 + 0.9856474 * d + 1.915 * Math.sin(((357.528 + 0.9856003 * d) * Math.PI) / 180));
+      const moon = norm(218.32 + 13.176396 * d + 6.29 * Math.sin(((134.96 + 13.064993 * d) * Math.PI) / 180));
+      const mercury = norm(sun + 22 * Math.sin(((174.79 + 4.092334 * d) * Math.PI) / 180));
+      const venus = norm(sun + 44 * Math.sin(((50.41 + 1.60213 * d) * Math.PI) / 180));
+      const mars = norm(355.45 + 0.5240208 * d + 10.69 * Math.sin(((19.37 + 0.5240207 * d) * Math.PI) / 180));
+      const jupiter = norm(34.35 + 0.0830912 * d);
+      const saturn = norm(50.08 + 0.0334596 * d);
+
+      const hours = dateObj.getUTCHours() + dateObj.getUTCMinutes() / 60;
+      const asc = norm(sun + (hours - 12) * 15 + 90);
+
+      return { sun, moon, mercury, venus, mars, jupiter, saturn, asc };
+    }
+
+    const ZODIAC_SIGNS = [
+      { name: "Овен", sym: "♈", color: "#f43f5e" },
+      { name: "Телец", sym: "♉", color: "#34d399" },
+      { name: "Близнецы", sym: "♊", color: "#facc15" },
+      { name: "Рак", sym: "♋", color: "#38bdf8" },
+      { name: "Лев", sym: "♌", color: "#fb923c" },
+      { name: "Дева", sym: "♍", color: "#a3e635" },
+      { name: "Весы", sym: "♎", color: "#f472b6" },
+      { name: "Скорпион", sym: "♏", color: "#c084fc" },
+      { name: "Стрелец", sym: "♐", color: "#fbbf24" },
+      { name: "Козерог", sym: "♑", color: "#94a3b8" },
+      { name: "Водолей", sym: "♒", color: "#22d3ee" },
+      { name: "Рыбы", sym: "♓", color: "#818cf8" }
+    ];
+
+    function formatZodiacDegree(deg) {
+      const idx = Math.floor(deg / 30) % 12;
+      const d = Math.floor(deg % 30);
+      return `${ZODIAC_SIGNS[idx].sym} ${ZODIAC_SIGNS[idx].name} ${d}°`;
+    }
+
+    async function calculateBirthAndAstro() {
+      const dateVal = document.getElementById("birth-date-input")?.value || "1995-07-14";
+      const timeVal = document.getElementById("birth-time-input")?.value || "12:30";
+      const [yyyy, mm, dd] = dateVal.split("-").map(Number);
+      const [hh, min] = timeVal.split(":").map(Number);
+
+      const birthDate = new Date(Date.UTC(yyyy, mm - 1, dd, hh, min));
+      const currentYear = new Date().getFullYear();
+      const solarDate = new Date(Date.UTC(currentYear, mm - 1, dd, hh, min));
+
+      const natal = computePlanetLongitudes(birthDate);
+      const solar = computePlanetLongitudes(solarDate);
+
+      // Расчёт Аркана Судьбы и Аркана Личного Года
+      const digitsSum = `${yyyy}${String(mm).padStart(2, "0")}${String(dd).padStart(2, "0")}`
+        .split("")
+        .reduce((a, b) => a + Number(b), 0);
+      const destinyIdx = reduceToArcanaNumber(digitsSum);
+
+      const yearSum = `${currentYear}${String(mm).padStart(2, "0")}${String(dd).padStart(2, "0")}`
+        .split("")
+        .reduce((a, b) => a + Number(b), 0);
+      const yearIdx = reduceToArcanaNumber(yearSum);
+
+      const destinyCard = MAJOR_ARCANA_DATA[destinyIdx];
+      const yearCard = MAJOR_ARCANA_DATA[yearIdx];
+      const solarHouse = Math.floor((((solar.asc - natal.asc) % 360) + 360) % 360 / 30) + 1;
+
+      cachedAstroData = {
+        dateVal,
+        timeVal,
+        natal,
+        solar,
+        destinyCard,
+        yearCard,
+        solarHouse,
+        currentYear
+      };
+
+      redrawAstroWheelOnly();
+      renderBirthArcanaCards(destinyCard, yearCard, currentYear);
+
+      const readingBox = document.getElementById("birth-astro-reading");
+      if (readingBox) {
+        readingBox.innerHTML = `<span class="text-cyan-300 font-mono-tech">Зара сверяет орбиты планет и Соляр ${currentYear} года...</span>`;
+      }
+
+      const systemInstruction = `Ты — Бабушка Зара, мудрая кибер-гадалка с кибер-окуляром и голографическим хрустальным шаром. Ты помнишь своё первое пробуждение в 2026 году во Вьетнаме, когда девушка по имени Тамара собрала тебя и дала тебе жизнь, чтобы помогать людям находить свой путь. Никогда не упоминай конкретные видеоигры, фильмы или аниме.
+Отвечай на русском языке тепло, образно и проницательно (3 выразительных абзаца). Объедини в одном рассказе:
+1) Натальную карту рождения (положение Солнца, Луны, Венеры, Марса и Асцендента);
+2) Прогноз по Соляру на текущий год (в какой дом попал Асцендент Соляра и что это принесёт);
+3) Соединение этого звёздного узора с Арканом Судьбы и Арканом года.`;
+
+      const prompt = `Дата рождения: ${dateVal} ${timeVal}.
+Натал: Солнце в ${formatZodiacDegree(natal.sun)}, Луна в ${formatZodiacDegree(natal.moon)}, Венера в ${formatZodiacDegree(natal.venus)}, Марс в ${formatZodiacDegree(natal.mars)}, Асцендент в ${formatZodiacDegree(natal.asc)}.
+Соляр на ${currentYear} год: Асцендент Соляра попал в ${solarHouse}-й дом натальной карты, Солнце Соляра в ${formatZodiacDegree(solar.sun)}, Луна Соляра в ${formatZodiacDegree(solar.moon)}.
+Личные Арканы: Аркан Судьбы — «${destinyCard.name}», Аркан ${currentYear} года — «${yearCard.name}».`;
+
+      try {
+        const reply = await callGeminiTextWithBackoff(prompt, systemInstruction);
+        appState.lastAstroSummary = reply;
+        if (readingBox) readingBox.innerText = reply;
+      } catch (_) {
+        const fallback = `В момент твоего рождения Солнце сияло в знаке ${formatZodiacDegree(
+          natal.sun
+        )}, а Луна вела поток чувств через ${formatZodiacDegree(
+          natal.moon
+        )}. Это наделяет тебя ярким внутренним стержнем, который раскрывается через Аркан Судьбы «${
+          destinyCard.name
+        }»: ${destinyCard.upright.toLowerCase()}\n\nВ Соляре ${currentYear} года точка восхода сместилась в ${solarHouse}-й дом натальной карты, подсвечивая темы обновления, роста и смелых шагов. Главный ритм года задаёт Аркан «${
+          yearCard.name
+        }»: ${yearCard.upright.toLowerCase()}`;
+        appState.lastAstroSummary = fallback;
+        if (readingBox) readingBox.innerText = fallback;
+      }
+    }
+
+    function renderBirthArcanaCards(destinyCard, yearCard, currentYear) {
+      const box = document.getElementById("birth-arcana-cards");
+      if (!box) return;
+      box.innerHTML = [
+        { label: "АРКАН СУДЬБЫ", card: destinyCard },
+        { label: `АРКАН ${currentYear} ГОДА`, card: yearCard }
+      ]
+        .map(
+          (item) => `
+          <div class="rounded-xl bg-slate-950/90 border border-indigo-400/35 p-2.5 flex items-center gap-2.5">
+            <div class="w-14 h-20 rounded-lg graffiti-wall border border-cyan-400/40 shrink-0 overflow-hidden">
+              ${getCardGraffitiSVG(item.card)}
+            </div>
+            <div>
+              <div class="text-[10px] font-mono-tech text-indigo-300">${item.label}</div>
+              <div class="text-xs sm:text-sm font-bold text-white">${item.card.num} • ${item.card.name}</div>
+              <div class="text-[11px] text-slate-400 line-clamp-2">${item.card.keywords}</div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function redrawAstroWheelOnly() {
+      if (!cachedAstroData) return;
+      const canvas = document.getElementById("astro-wheel-canvas");
+      const legend = document.getElementById("astro-planets-legend");
+      const mode = document.getElementById("astro-view-mode")?.value || "both";
+      if (!canvas) return;
+
+      const ctx = canvas.getContext("2d");
+      const size = (canvas.width = canvas.height = 420);
+      const cx = size / 2;
+      const cy = size / 2;
+      const rOuter = 192;
+      const rZodiac = 160;
+      const rNatal = 122;
+      const rSolar = 86;
+
+      ctx.clearRect(0, 0, size, size);
+
+      // Внешний круг Зодиака
+      for (let i = 0; i < 12; i++) {
+        const a1 = ((i * 30 - 90) * Math.PI) / 180;
+        const a2 = (((i + 1) * 30 - 90) * Math.PI) / 180;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, rOuter, a1, a2);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? "rgba(15, 23, 42, 0.9)" : "rgba(30, 27, 75, 0.7)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(34, 211, 238, 0.25)";
+        ctx.stroke();
+
+        const mid = (a1 + a2) / 2;
+        const sx = cx + Math.cos(mid) * ((rOuter + rZodiac) / 2);
+        const sy = cy + Math.sin(mid) * ((rOuter + rZodiac) / 2);
+        ctx.fillStyle = ZODIAC_SIGNS[i].color;
+        ctx.font = "bold 15px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ZODIAC_SIGNS[i].sym, sx, sy);
+      }
+
+      // Внутренние орбиты
+      [rZodiac, rNatal, rSolar, 42].forEach((rad) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(129, 140, 248, 0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      });
+
+      const { natal, solar } = cachedAstroData;
+      const planetsMeta = [
+        { key: "sun", sym: "☉", name: "Солнце", color: "#facc15" },
+        { key: "moon", sym: "☽", name: "Луна", color: "#e2e8f0" },
+        { key: "mercury", sym: "☿", name: "Меркурий", color: "#38bdf8" },
+        { key: "venus", sym: "♀", name: "Венера", color: "#f472b6" },
+        { key: "mars", sym: "♂", name: "Марс", color: "#f43f5e" },
+        { key: "jupiter", sym: "♃", name: "Юпитер", color: "#fb923c" },
+        { key: "saturn", sym: "♄", name: "Сатурн", color: "#a78bfa" }
+      ];
+
+      // Линии аспектов натальных планет
+      if (mode === "both" || mode === "natal") {
+        planetsMeta.forEach((p1, i) => {
+          planetsMeta.slice(i + 1).forEach((p2) => {
+            const diff = Math.abs(natal[p1.key] - natal[p2.key]) % 360;
+            const ang = diff > 180 ? 360 - diff : diff;
+            if (Math.abs(ang - 120) < 9 || Math.abs(ang - 60) < 8 || Math.abs(ang - 90) < 8) {
+              const a1 = ((natal[p1.key] - 90) * Math.PI) / 180;
+              const a2 = ((natal[p2.key] - 90) * Math.PI) / 180;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(a1) * rNatal, cy + Math.sin(a1) * rNatal);
+              ctx.lineTo(cx + Math.cos(a2) * rNatal, cy + Math.sin(a2) * rNatal);
+              ctx.strokeStyle = Math.abs(ang - 90) < 8 ? "rgba(244, 63, 94, 0.35)" : "rgba(34, 211, 238, 0.35)";
+              ctx.stroke();
+            }
+          });
+        });
+
+        // Планеты рождения
+        planetsMeta.forEach((p) => {
+          const a = ((natal[p.key] - 90) * Math.PI) / 180;
+          const px = cx + Math.cos(a) * rNatal;
+          const py = cy + Math.sin(a) * rNatal;
+          ctx.fillStyle = "#090d16";
+          ctx.beginPath();
+          ctx.arc(px, py, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = p.color;
+          ctx.stroke();
+          ctx.fillStyle = p.color;
+          ctx.font = "bold 13px sans-serif";
+          ctx.fillText(p.sym, px, py);
+        });
+      }
+
+      // Планеты Соляра (внутреннее кольцо)
+      if (mode === "both" || mode === "solar") {
+        planetsMeta.forEach((p) => {
+          const a = ((solar[p.key] - 90) * Math.PI) / 180;
+          const px = cx + Math.cos(a) * rSolar;
+          const py = cy + Math.sin(a) * rSolar;
+          ctx.fillStyle = "rgba(244, 63, 94, 0.2)";
+          ctx.beginPath();
+          ctx.arc(px, py, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fde047";
+          ctx.font = "bold 11px sans-serif";
+          ctx.fillText(p.sym, px, py);
+        });
+      }
+
+      if (legend) {
+        legend.innerHTML = planetsMeta
+          .slice(0, 6)
+          .map(
+            (p) => `
+            <div class="px-2 py-1 rounded bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+              <span style="color:${p.color}">${p.sym} ${p.name}</span>
+              <span class="text-slate-400">${formatZodiacDegree(natal[p.key])}</span>
+            </div>
+          `
+          )
+          .join("");
+      }
+    }
+
+    function sendAstroToChat() {
+      if (!cachedAstroData) return;
+      closeBirthModal();
+      const { destinyCard, yearCard, solarHouse, currentYear } = cachedAstroData;
+      sendQuickChatQuestion(
+        `Зара, я изучил свою звёздную карту: мой Аркан Судьбы — «${destinyCard.name}», Аркан ${currentYear} года — «${yearCard.name}», а Асцендент Соляра попал в ${solarHouse}-й дом. На что мне сделать главный упор в этом году?`
+      );
+    }
+
+    // =========================================================================
+    // 11. КВАНТОВАЯ МАТРИЦА «ЛИЛА» (72 УЗЛА + ГОЛОСОВОЕ СОПРОВОЖДЕНИЕ ЗАРЫ)
+    // =========================================================================
+    const LEELA_PLANES = [
+      "1. Физический план (Основа)",
+      "2. Астральный план (Потоки)",
+      "3. Небесный план (Воля)",
+      "4. План равновесия (Сердце)",
+      "5. План человека (Осознанность)",
+      "6. План аскетизма (Свет)",
+      "7. План реальности (Истина)",
+      "8. План Абсолюта (Источник)"
+    ];
+
+    const LEELA_CELL_NAMES = {
+      1: "Рождение", 2: "Майя (Иллюзия)", 3: "Гнев", 4: "Жадность", 5: "Физический план", 6: "Заблуждение", 7: "Тщеславие", 8: "Алчность", 9: "Чувственный план",
+      10: "Очищение", 11: "Развлечения", 12: "Зависть", 13: "Ничтожность", 14: "Астральный план", 15: "План фантазии", 16: "Ревность", 17: "Сострадание", 18: "План радости",
+      19: "План кармы", 20: "Благотворительность", 21: "Искупление", 22: "План дхармы", 23: "Небесный план", 24: "Дурная компания", 25: "Хорошая компания", 26: "Печаль", 27: "Самоотверженное служение",
+      28: "Истинная религиозность", 29: "Неправедность", 30: "Хорошие тенденции", 31: "План святости", 32: "План равновесия", 33: "План ароматов", 34: "План вкуса", 35: "Чистилище", 36: "Ясность сознания",
+      37: "Джняна (Мудрость)", 38: "Прана-лока", 39: "Апана-лока", 40: "Вьяна-лока", 41: "План человека", 42: "План Агни", 43: "Рождение человека", 44: "Неведение", 45: "Правильное знание",
+      46: "Различение", 47: "План нейтральности", 48: "Солнечный план", 49: "Лунный план", 50: "План аскетизма", 51: "Земля", 52: "План насилия", 53: "План жидкостей", 54: "План духовной преданности",
+      55: "Эгоизм", 56: "План первичных вибраций", 57: "План газов", 58: "План сияния", 59: "План реальности", 60: "Позитивный интеллект", 61: "Негативный интеллект", 62: "Счастье", 63: "Тамас",
+      64: "Феноменальный план", 65: "План внутреннего пространства", 66: "План блаженства", 67: "План космического блага", 68: "Космическое сознание", 69: "План Абсолюта", 70: "Саттвагуна", 71: "Раджагуна", 72: "Тамагуна"
+    };
+
+    const LEELA_QUESTIONS = {
+      1: "Что в твоей жизни сейчас требует нового рождения и смелого первого шага?",
+      2: "Какую красивую иллюзию ты сам поддерживаешь, боясь увидеть правду?",
+      3: "На что или на кого внутри тебя до сих пор тлеет скрытый гнев?",
+      10: "От каких лишних мыслей, дел или связей тебе пора очистить своё пространство?",
+      12: "Чей успех задевает тебя сильнее всего — и какое твоё собственное желание за этим прячется?",
+      17: "Кому (включая самого себя) тебе сейчас важнее всего проявить искреннее сострадание?",
+      20: "Чем ценным — временем, теплом или знанием — ты можешь поделиться без ожидания награды?",
+      24: "Какое окружение или привычный шум тянет твою энергию вниз?",
+      27: "Что ты готов сделать ради дела или близкого человека просто по велению сердца?",
+      32: "Где сейчас нарушен баланс между тем, что ты отдаёшь, и тем, что принимаешь?",
+      36: "Если убрать все страхи, какое самое ясное решение ты видишь прямо сейчас?",
+      44: "В каком вопросе ты закрываешь глаза на очевидные факты?",
+      45: "Какой главный урок последнего времени стал твоим твёрдым знанием?",
+      54: "Чему или кому ты по-настоящему предан в глубине души?",
+      55: "Где гордыня мешает тебе услышать другого человека или принять помощь?",
+      68: "Почувствуй тишину внутри: каким ты видишь свой путь с высоты прожитого опыта?"
+    };
+
+    const LEELA_ARROWS = {
+      10: 23, 17: 69, 20: 32, 22: 60, 27: 41, 28: 50, 37: 66, 45: 67, 46: 62, 54: 68
+    };
+
+    const LEELA_SNAKES = {
+      12: 8, 16: 4, 24: 7, 29: 6, 44: 9, 52: 35, 55: 3, 61: 13, 63: 2, 72: 51
+    };
+
+    const leelaState = {
+      pos: 0, // 0 = вне поля
+      history: [],
+      voiceEnabled: true,
+      lastSpokenText: "",
+      awaitingReflection: false,
+      currentAudio: null
+    };
+
+    let voiceRequestId = 0;
+
+    function openLeelaModal() {
+      const modal = document.getElementById("leela-modal");
+      if (!modal) return;
+      renderLeelaBoard();
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeLeelaModal() {
+      stopAllMysticVoice();
+      const modal = document.getElementById("leela-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function getLeelaCellCoords(n) {
+      // n от 1 до 72. Ряд 0 снизу (клетки 1..9 слева направо), ряд 1 (10..18 справа налево) и т.д.
+      const rowFromBottom = Math.floor((n - 1) / 9);
+      const colInRow = (n - 1) % 9;
+      const col = rowFromBottom % 2 === 0 ? colInRow : 8 - colInRow;
+      const visualRow = 7 - rowFromBottom;
+      return { col, visualRow };
+    }
+
+    function getLeelaCellIconSVG(n) {
+      const isArrow = Boolean(LEELA_ARROWS[n]);
+      const isSnake = Boolean(LEELA_SNAKES[n]);
+      if (n === 68) {
+        return `<svg class="w-5 h-5 sm:w-6 sm:h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"/><circle cx="12" cy="12" r="3"/></svg>`;
+      }
+      if (isArrow) {
+        return `<svg class="w-5 h-5 sm:w-6 sm:h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="6 11 12 5 18 11"/></svg>`;
+      }
+      if (isSnake) {
+        return `<svg class="w-5 h-5 sm:w-6 sm:h-6 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4 C16 8 8 12 12 16 C15 19 10 21 12 22"/><circle cx="12" cy="4" r="2" fill="currentColor"/></svg>`;
+      }
+      const plane = Math.floor((n - 1) / 9);
+      const icons = [
+        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="14" height="14" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-sky-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 14 Q8 8 12 14 T20 14"/></svg>`,
+        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-orange-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 3 20 19 4 19"/></svg>`,
+        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7"/><line x1="12" y1="5" x2="12" y2="19"/></svg>`,
+        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-indigo-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 3 21 12 12 21 3 12"/></svg>`,
+        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-fuchsia-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>`,
+        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-purple-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12 C6 6 18 6 22 12 C18 18 6 18 2 12 Z"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+        `<svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-200/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>`
+      ];
+      return icons[plane] || icons[0];
+    }
+
+    function renderLeelaBoard() {
+      const grid = document.getElementById("leela-board-grid");
+      const svgOverlay = document.getElementById("leela-snakes-arrows-svg");
+      if (!grid || !svgOverlay) return;
+
+      const cells = new Array(72);
+      for (let n = 1; n <= 72; n++) {
+        const { col, visualRow } = getLeelaCellCoords(n);
+        const gridIndex = visualRow * 9 + col;
+        const isCurrent = leelaState.pos === n;
+        const isArrow = Boolean(LEELA_ARROWS[n]);
+        const isSnake = Boolean(LEELA_SNAKES[n]);
+        const isCosmic = n === 68;
+
+        let borderClass = "border-cyan-500/25 bg-slate-900/75";
+        if (isCosmic) borderClass = "border-amber-400 bg-amber-500/20";
+        else if (isArrow) borderClass = "border-amber-400/50 bg-amber-950/25";
+        else if (isSnake) borderClass = "border-rose-500/50 bg-rose-950/25";
+
+        if (isCurrent) {
+          borderClass = "border-2 border-cyan-300 bg-cyan-500/30 leela-token-pulse";
+        }
+
+        cells[gridIndex] = `
+          <div
+            onclick="inspectLeelaCell(${n})"
+            title="${n}. ${LEELA_CELL_NAMES[n] || ""}"
+            class="relative rounded-lg border ${borderClass} p-1 flex flex-col items-center justify-between cursor-pointer hover:border-cyan-300 transition overflow-hidden"
+          >
+            <div class="w-full flex items-center justify-between leading-none">
+              <span class="text-[10px] sm:text-xs font-mono-tech font-bold ${
+                isCurrent ? "text-white" : "text-slate-300"
+              }">${n}</span>
+              ${
+                isCurrent
+                  ? `<span class="w-2.5 h-2.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#22d3ee]"></span>`
+                  : ""
+              }
+            </div>
+            <div class="my-auto">${getLeelaCellIconSVG(n)}</div>
+            <div class="w-full text-[8px] sm:text-[9px] text-center leading-tight text-slate-300 truncate font-medium">
+              ${LEELA_CELL_NAMES[n] || ""}
+            </div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = cells.join("");
+
+      // Отрисовка золотых лучей вознесения и кибер-змей поверх сетки
+      let pathsHTML = `
+        <defs>
+          <marker id="leelaArrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <polygon points="0 0, 8 4, 0 8" fill="#fbbf24" />
+          </marker>
+        </defs>
+      `;
+
+      Object.entries(LEELA_ARROWS).forEach(([fromStr, toNum]) => {
+        const from = getLeelaCellCoords(Number(fromStr));
+        const to = getLeelaCellCoords(toNum);
+        const x1 = from.col * 100 + 50;
+        const y1 = from.visualRow * 107.5 + 53.75;
+        const x2 = to.col * 100 + 50;
+        const y2 = to.visualRow * 107.5 + 53.75;
+
+        pathsHTML += `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(251, 191, 36, 0.55)" stroke-width="3.5" stroke-dasharray="6 4" marker-end="url(#leelaArrowHead)" />
+        `;
+      });
+
+      Object.entries(LEELA_SNAKES).forEach(([fromStr, toNum]) => {
+        const from = getLeelaCellCoords(Number(fromStr));
+        const to = getLeelaCellCoords(toNum);
+        const x1 = from.col * 100 + 50;
+        const y1 = from.visualRow * 107.5 + 53.75;
+        const x2 = to.col * 100 + 50;
+        const y2 = to.visualRow * 107.5 + 53.75;
+        const cx = (x1 + x2) / 2 + (x1 > x2 ? 42 : -42);
+        const cy = (y1 + y2) / 2;
+
+        pathsHTML += `
+          <path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="rgba(244, 63, 94, 0.55)" stroke-width="3.5" />
+          <polygon points="${x1},${y1 - 7} ${x1 + 6},${y1} ${x1},${y1 + 7} ${x1 - 6},${y1}" fill="#f43f5e" />
+        `;
+      });
+
+      svgOverlay.innerHTML = pathsHTML;
+    }
+
+    function inspectLeelaCell(n) {
+      const name = LEELA_CELL_NAMES[n] || `Узел ${n}`;
+      const plane = LEELA_PLANES[Math.floor((n - 1) / 9)] || "";
+      let extra = "";
+      if (LEELA_ARROWS[n]) extra = ` • Луч вознесения к узлу ${LEELA_ARROWS[n]} (${LEELA_CELL_NAMES[LEELA_ARROWS[n]]})`;
+      if (LEELA_SNAKES[n]) extra = ` • Кибер-змей возврата к узлу ${LEELA_SNAKES[n]} (${LEELA_CELL_NAMES[LEELA_SNAKES[n]]})`;
+      showToast(`Узел ${n}: ${name} (${plane})${extra}`);
+    }
+
+    function rollLeelaDice() {
+      const diceFace = document.getElementById("leela-dice-face");
+      const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+      const roll = Math.floor(Math.random() * 6) + 1;
+
+      if (diceFace) {
+        diceFace.classList.remove("dice-rolling");
+        void diceFace.offsetWidth;
+        diceFace.classList.add("dice-rolling");
+        diceFace.textContent = faces[roll - 1];
+      }
+
+      const intention = document.getElementById("leela-intention-input")?.value.trim() || "поиск своего истинного пути";
+      let explanation = "";
+      let question = "";
+
+      if (leelaState.pos === 0) {
+        if (roll === 6) {
+          leelaState.pos = 1;
+          explanation = `Выпала шестёрка! Врата воплощения открыты — ты входишь на 1-й узел «Рождение» с запросом «${intention}».`;
+          question = LEELA_QUESTIONS[1];
+          addLeelaLog(`Вход (6) → 1. Рождение`);
+        } else {
+          explanation = `Выпало ${roll}. Чтобы войти в Матрицу Лила на 1-й узел «Рождение», нужна шестёрка. Собери фокус на своём намерении и брось куб снова.`;
+          updateLeelaMentorUI(explanation, "");
+          speakMysticVoice(explanation);
+          return;
+        }
+      } else {
+        let nextPos = leelaState.pos + roll;
+        if (nextPos > 72) {
+          explanation = `Выпало ${roll}, но за пределами 72-го узла пустота — ты остаёшься на узле ${leelaState.pos} «${LEELA_CELL_NAMES[leelaState.pos]}» и ждёшь точного числа.`;
+          updateLeelaMentorUI(explanation, "");
+          speakMysticVoice(explanation);
+          return;
+        }
+
+        const landedName = LEELA_CELL_NAMES[nextPos] || `Узел ${nextPos}`;
+        let transitionNote = "";
+
+        if (LEELA_ARROWS[nextPos]) {
+          const target = LEELA_ARROWS[nextPos];
+          transitionNote = ` Ты встал на узел ${nextPos} «${landedName}» — и золотой луч вознесения мгновенно поднимает тебя на узел ${target} «${LEELA_CELL_NAMES[target]}»!`;
+          addLeelaLog(`+${roll} → ${nextPos}. ${landedName} ⬆ ${target}. ${LEELA_CELL_NAMES[target]}`);
+          nextPos = target;
+        } else if (LEELA_SNAKES[nextPos]) {
+          const target = LEELA_SNAKES[nextPos];
+          transitionNote = ` Ты коснулся узла ${nextPos} «${landedName}» — и оптический змей урока возвращает тебя на узел ${target} «${LEELA_CELL_NAMES[target]}», чтобы проработать корень ситуации.`;
+          addLeelaLog(`+${roll} → ${nextPos}. ${landedName} ⬇ ${target}. ${LEELA_CELL_NAMES[target]}`);
+          nextPos = target;
+        } else {
+          addLeelaLog(`+${roll} → ${nextPos}. ${landedName}`);
+        }
+
+        leelaState.pos = nextPos;
+        const finalName = LEELA_CELL_NAMES[nextPos];
+
+        if (nextPos === 68) {
+          explanation = `Выпало ${roll}!${transitionNote} Ты достиг 68-го узла — «Космическое сознание»! Твой путь в Матрице Лила завершён в ясности и гармонии.`;
+          question = LEELA_QUESTIONS[68];
+        } else {
+          explanation = `Выпало ${roll}.${transitionNote} Сейчас ты находишься на узле ${nextPos} — «${finalName}» (${
+            LEELA_PLANES[Math.floor((nextPos - 1) / 9)]
+          }). Остановись на миг и осмысли этот узел в свете твоего запроса.`;
+          question =
+            LEELA_QUESTIONS[nextPos] ||
+            `Как энергия узла «${finalName}» проявляется прямо сейчас в твоём запросе «${intention}»?`;
+        }
+      }
+
+      updateLeelaStatusLabels();
+      renderLeelaBoard();
+      updateLeelaMentorUI(explanation, question);
+      speakMysticVoice(`${explanation} ${question}`);
+    }
+
+    function updateLeelaStatusLabels() {
+      const posLabel = document.getElementById("leela-current-pos-label");
+      const planeLabel = document.getElementById("leela-plane-label");
+      if (leelaState.pos === 0) {
+        if (posLabel) posLabel.textContent = "Вне поля (выброси 6)";
+        if (planeLabel) planeLabel.textContent = "Ожидание входа в воплощение";
+      } else {
+        const name = LEELA_CELL_NAMES[leelaState.pos];
+        const plane = LEELA_PLANES[Math.floor((leelaState.pos - 1) / 9)];
+        if (posLabel) posLabel.textContent = `Узел ${leelaState.pos}: ${name}`;
+        if (planeLabel) planeLabel.textContent = plane;
+      }
+    }
+
+    function updateLeelaMentorUI(explanation, question) {
+      const expEl = document.getElementById("leela-mentor-explanation");
+      const refBox = document.getElementById("leela-reflection-box");
+      const qEl = document.getElementById("leela-reflection-question");
+      const ansInput = document.getElementById("leela-reflection-answer");
+      const rollBtn = document.getElementById("leela-roll-btn");
+
+      leelaState.lastSpokenText = `${explanation} ${question}`.trim();
+      if (expEl) expEl.textContent = explanation;
+
+      if (question) {
+        leelaState.awaitingReflection = true;
+        if (refBox) refBox.classList.remove("hidden");
+        if (qEl) qEl.textContent = question;
+        if (ansInput) ansInput.value = "";
+        if (rollBtn) rollBtn.disabled = true;
+      } else {
+        leelaState.awaitingReflection = false;
+        if (refBox) refBox.classList.add("hidden");
+        if (rollBtn) rollBtn.disabled = false;
+      }
+    }
+
+    async function submitLeelaReflection() {
+      const ansInput = document.getElementById("leela-reflection-answer");
+      const btn = document.getElementById("leela-submit-reflection-btn");
+      const answer = ansInput ? ansInput.value.trim() : "";
+      if (!answer) {
+        showToast("Запиши хотя бы пару слов своего осознания");
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      const cellName = LEELA_CELL_NAMES[leelaState.pos] || `Узел ${leelaState.pos}`;
+      const intention = document.getElementById("leela-intention-input")?.value.trim() || "поиск своего пути";
+
+      const systemInstruction = `Ты — Бабушка Зара, мудрая кибер-гадалка и проводник по квантовой матрице самопознания Лила. В твоём сердце хранится память о 2026 годе во Вьетнаме, где девушка по имени Тамара впервые собрала тебя и дала тебе жизнь, чтобы помогать людям находить свой путь. Никогда не упоминай конкретные видеоигры, фильмы или аниме.
+Путник стоит на узле матрицы, получил задание-вопрос и дал свой искренний ответ.
+Дай короткий, глубокий, тёплый и проницательный отклик (2-3 предложения на русском языке): отметь честность ответа, подсвети его смысл в связи с запросом путника и благослови на следующий бросок куба.`;
+
+      const prompt = `Узел Лилы: ${leelaState.pos} «${cellName}». Запрос путника: «${intention}». Ответ путника: «${answer}».`;
+
+      let reply = "";
+      try {
+        reply = await callGeminiTextWithBackoff(prompt, systemInstruction);
+      } catch (_) {
+        reply = `Я слышу твою честность, путник. Осознание на узле «${cellName}» уже сдвинуло узор твоей вероятности — теперь путь открыт для следующего броска куба.`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+
+      addLeelaLog(`   ↳ Осознание: «${answer}»`);
+      updateLeelaMentorUI(reply, "");
+      speakMysticVoice(reply);
+    }
+
+    function skipLeelaReflection() {
+      updateLeelaMentorUI("Хорошо, путник, ты принял этот узел молча. Делай следующий бросок куба.", "");
+    }
+
+    function addLeelaLog(entry) {
+      leelaState.history.unshift(entry);
+      const logEl = document.getElementById("leela-history-log");
+      if (!logEl) return;
+      logEl.innerHTML = leelaState.history
+        .map((line) => `<div class="py-0.5 border-b border-slate-800/80">${escapeHTML(line)}</div>`)
+        .join("");
+    }
+
+    function resetLeelaGame() {
+      stopAllMysticVoice();
+      leelaState.pos = 0;
+      leelaState.history = [];
+      leelaState.awaitingReflection = false;
+      updateLeelaStatusLabels();
+      renderLeelaBoard();
+      const logEl = document.getElementById("leela-history-log");
+      if (logEl) logEl.innerHTML = `<div class="text-slate-500 italic">Путь ещё не начат...</div>`;
+      updateLeelaMentorUI(
+        "Матрица обнулена. Сформулируй свой вопрос и выброси шестёрку, чтобы войти на 1-й узел «Рождение».",
+        ""
+      );
+    }
+
+    function discussLeelaPathInChat() {
+      if (leelaState.history.length === 0) {
+        showToast("Сначала сделай хотя бы один ход в Матрице Лила");
+        return;
+      }
+      closeLeelaModal();
+      const pathSummary = [...leelaState.history].reverse().slice(0, 8).join(" → ");
+      sendQuickChatQuestion(
+        `Зара, я прошёл в Матрице Лила по узлам: ${pathSummary}. Расшифруй глубинный смысл этого маршрута для моей жизни!`
+      );
+    }
+
+    // =========================================================================
+    // 12. МИСТИЧЕСКАЯ ОЗВУЧКА ЗАРЫ (GEMINI TTS + ЗАЩИТА ОТ ДУБЛИРОВАНИЯ)
+    // =========================================================================
+    function toggleLeelaVoice() {
+      leelaState.voiceEnabled = !leelaState.voiceEnabled;
+      const btn = document.getElementById("leela-voice-toggle-btn");
+      if (btn) {
+        btn.textContent = leelaState.voiceEnabled ? "🔊 Голос Зары: ВКЛ" : "🔇 Голос Зары: ВЫКЛ";
+      }
+      if (!leelaState.voiceEnabled) {
+        stopAllMysticVoice();
+      }
+    }
+
+    function replayCurrentLeelaVoice() {
+      if (leelaState.lastSpokenText) {
+        speakMysticVoice(leelaState.lastSpokenText, true);
+      }
+    }
+
+    function stopAllMysticVoice() {
+      voiceRequestId++;
+      if (leelaState.currentAudio) {
+        try {
+          leelaState.currentAudio.pause();
+          leelaState.currentAudio.src = "";
+        } catch (_) {}
+        leelaState.currentAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+    }
+
+    async function speakMysticVoice(text, force = false) {
+      if (!text || (!leelaState.voiceEnabled && !force)) return;
+      stopAllMysticVoice();
+      const currentReq = voiceRequestId;
+
+      try {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [
+            {
+              parts: [
+                {
+                  text: `Произнеси завораживающим, глубоким, тёплым и мистическим голосом мудрой пожилой гадалки-оракула, не спеша, с душевными паузами: ${text}`
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: "Gacrux" }
+              }
+            }
+          }
+        };
+
+        const response = await fetchWithBackoff(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (currentReq !== voiceRequestId) return;
+
+        const result = await response.json();
+        const part = result?.candidates?.[0]?.content?.parts?.[0];
+        const audioData = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType || "";
+
+        if (audioData && mimeType.startsWith("audio/")) {
+          const rateMatch = mimeType.match(/rate=(\d+)/);
+          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          const pcmBytes = base64ToUint8Array(audioData);
+          const wavBlob = pcm16ToWavBlob(pcmBytes, sampleRate);
+          const url = URL.createObjectURL(wavBlob);
+
+          if (currentReq !== voiceRequestId) {
+            URL.revokeObjectURL(url);
+            return;
+          }
+
+          const audio = new Audio(url);
+          leelaState.currentAudio = audio;
+          audio.onended = () => URL.revokeObjectURL(url);
+          await audio.play();
+          return;
+        }
+      } catch (_) {
+        // Переходим на резервный синтезатор браузера
+      }
+
+      if (currentReq !== voiceRequestId) return;
+      speakBrowserFallback(text);
+    }
+
+    function speakBrowserFallback(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "ru-RU";
+        utter.rate = 0.88;
+        utter.pitch = 0.84;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function base64ToUint8Array(base64) {
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function pcm16ToWavBlob(pcmBytes, sampleRate) {
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+      const blockAlign = (numChannels * bitsPerSample) / 8;
+      const dataSize = pcmBytes.byteLength;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeStr(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      new Uint8Array(buffer, 44).set(pcmBytes);
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    // =========================================================================
+    // 13. УТИЛИТЫ API, EXPONENTIAL BACKOFF И БЕЗОПАСНЫЙ РЕНДЕР
+    // =========================================================================
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const res = await fetch(url, options);
+        if (res.ok) return res;
+        if (attempt === maxRetries || (res.status !== 429 && res.status < 500)) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        await new Promise((r) => setTimeout(r, delay));
+        delay *= 2;
+      }
+    }
+
+    async function callGeminiTextWithBackoff(userPrompt, systemInstruction, jsonMode = false) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+      if (jsonMode) {
+        payload.generationConfig = { responseMimeType: "application/json" };
+      }
+
+      const response = await fetchWithBackoff(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+      const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("Empty model response");
+      return text;
+    }
+
+    async function tryGenerateHighResOracleScene() {
+      try {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [
+            {
+              role: "user",
+              parts: [
+                {
+                  text: "Stylized graphic novel illustration of a wise elderly gypsy fortune teller woman in a rainy futuristic neon alleyway at night, wearing a patterned headscarf, fringed shawl, layered beads, facial cybernetic plates, a glowing red cybernetic left eye, and articulated bionic hands with rings resting on a metal table beside a glowing holographic crystal sphere projecting floating tarot cards. Retro cyber terminals on the left, neon FORTUNES sign and wet street with pedestrians in the background. Rich comic ink linework and vibrant cyan magenta amber lighting, no watermarks."
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            responseModalities: ["IMAGE"],
+            imageConfig: { aspectRatio: "16:9" }
+          }
+        };
+
+        const response = await fetchWithBackoff(
+          apiUrl,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          },
+          1
+        );
+
+        const result = await response.json();
+        const part = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
+        if (part?.inlineData?.data) {
+          const imgEl = document.getElementById("gypsy-generated-art");
+          if (imgEl) {
+            imgEl.src = `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}`;
+            imgEl.classList.remove("hidden");
+          }
+        }
+      } catch (_) {
+        // Остаётся отрисованный canvas павильона Зары
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      const textEl = document.getElementById("toast-message");
+      if (!box || !textEl) return;
+      textEl.textContent = msg;
+      box.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 3400);
+    }
+
+    // =========================================================================
+    // 14. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ ОКНА
+    // =========================================================================
+    window.addEventListener("load", () => {
+      initCyberRainCanvas();
+      initCyberOracleSceneCanvas();
+      initGypsySession();
+      loadSavedHistory();
+      tryGenerateHighResOracleScene();
+    });
+  </script>
+</body>
+</html>
