@@ -1,0 +1,148 @@
+
+    :root {
+      --bg-void: #05070e;
+      --bg-panel: #0b1021;
+      --neon-cyan: #22d3ee;
+      --neon-pink: #f43f5e;
+      --neon-purple: #c084fc;
+      --neon-amber: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      color: #e2e8f0;
+      font-family: 'Exo 2', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-cyber {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* Тонкие скан-линии кибер-экрана */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 3px,
+        rgba(34, 211, 238, 0.018) 4px
+      );
+    }
+
+    /* Неоновые рамки и панели */
+    .cyber-panel {
+      background: linear-gradient(155deg, rgba(13, 19, 38, 0.92), rgba(7, 10, 22, 0.96));
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      box-shadow: 0 0 32px rgba(6, 182, 212, 0.08), inset 0 0 24px rgba(192, 132, 252, 0.04);
+      backdrop-filter: blur(12px);
+    }
+
+    .cyber-btn {
+      background: linear-gradient(135deg, rgba(8, 145, 178, 0.85), rgba(147, 51, 234, 0.85));
+      border: 1px solid rgba(34, 211, 238, 0.65);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.3);
+      transition: all 0.22s ease;
+    }
+
+    .cyber-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 0 26px rgba(34, 211, 238, 0.55), 0 0 14px rgba(244, 63, 94, 0.35);
+      filter: brightness(1.08);
+    }
+
+    .cyber-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 3D переворот карт Таро */
+    .tarot-perspective {
+      perspective: 1200px;
+    }
+
+    .tarot-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .tarot-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .tarot-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    .tarot-face-front {
+      transform: rotateY(180deg);
+    }
+
+    /* Текстура бетона и спрея для граффити-карт */
+    .graffiti-wall {
+      background-color: #12141d;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(244, 63, 94, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(34, 211, 238, 0.18), transparent 48%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 14px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 22px);
+    }
+
+    /* Кастомный скроллбар */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(5, 7, 14, 0.7);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(34, 211, 238, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 211, 238, 0.6);
+    }
+
+    /* Анимация 3D кубика Лилы */
+    @keyframes diceSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-18deg) scale(1.12); }
+      50% { transform: rotate(18deg) scale(1.16); }
+      75% { transform: rotate(-10deg) scale(1.08); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .dice-rolling {
+      animation: diceSpin 0.55s ease-in-out;
+    }
+
+    @keyframes pulseBeacon {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(34, 211, 238, 0); }
+    }
+    .leela-token-pulse {
+      animation: pulseBeacon 1.8s infinite;
+    }
