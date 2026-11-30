@@ -73,6 +73,8 @@
           <span class="hidden md:inline">Архив</span>
           <span id="history-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/25 text-cyan-200">0</span>
         </button>
+        <button type="button" id="locale-toggle" class="px-3 py-2 rounded-xl text-sm text-cyan-100 border border-cyan-400/40 hover:bg-cyan-500/20">EN</button>
+        <button type="button" id="ai-settings-open" class="px-3 py-2 rounded-xl text-sm text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/20 data-[connected=true]:bg-emerald-500/20">Подключить ИИ</button>
       </nav>
     </div>
   </header>
@@ -570,14 +572,49 @@
     </div>
   </div>
 
+  <dialog id="ai-settings" aria-labelledby="ai-heading" class="m-auto w-[min(30rem,94vw)] max-h-[90vh] overflow-auto rounded-2xl border border-cyan-400/40 bg-slate-950 p-5 text-slate-100 backdrop:bg-black/80">
+    <form id="ai-settings-form" class="space-y-4">
+      <div class="flex items-center justify-between gap-4">
+        <h2 id="ai-heading" class="font-cyber text-lg text-cyan-200">Подключение ИИ</h2>
+        <button type="button" id="ai-close" aria-label="Закрыть" class="rounded-lg px-3 py-2 hover:bg-slate-800">✕</button>
+      </div>
+      <div>
+        <label for="ai-provider" class="mb-1 block text-sm">Провайдер</label>
+        <select id="ai-provider" name="provider" class="w-full rounded-lg border border-slate-600 bg-slate-900 p-2">
+          <option value="gemini">Google Gemini</option>
+          <option value="compatible">OpenAI-совместимый API</option>
+          <option value="anthropic">Anthropic Claude</option>
+        </select>
+      </div>
+      <div id="ai-endpoint-field" hidden>
+        <label for="ai-endpoint" class="mb-1 block text-sm">Адрес OpenAI-совместимого API</label>
+        <input id="ai-endpoint" name="endpoint" type="url" placeholder="https://api.openai.com/v1" class="w-full rounded-lg border border-slate-600 bg-slate-900 p-2" />
+      </div>
+      <div>
+        <label for="ai-model" class="mb-1 block text-sm">Модель</label>
+        <input id="ai-model" name="model" spellcheck="false" required class="w-full rounded-lg border border-slate-600 bg-slate-900 p-2" />
+      </div>
+      <div>
+        <label for="ai-key" class="mb-1 block text-sm">API-ключ</label>
+        <input id="ai-key" name="key" type="password" autocomplete="off" spellcheck="false" class="w-full rounded-lg border border-slate-600 bg-slate-900 p-2" />
+      </div>
+      <p class="text-xs text-slate-300">Ключ хранится в памяти вкладки до её перезагрузки. Ключ и запросы отправляются выбранному провайдеру.</p>
+      <p class="text-xs text-slate-400">Для своего API нужен доступ из браузера (CORS). Локальный API без авторизации можно подключить без ключа.</p>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="ai-connect" class="cyber-btn rounded-xl px-3 py-2 text-sm disabled:opacity-50">Проверить и подключить</button>
+        <button id="ai-disconnect" type="button" hidden class="rounded-xl border border-slate-600 px-3 py-2 text-sm">Отключить</button>
+      </div>
+      <p id="ai-status" role="status" class="min-h-5 text-sm text-cyan-200"></p>
+    </form>
+  </dialog>
+
+  <script src="settings.js"></script>
   <script>
     // =========================================================================
     // 1. КОНФИГУРАЦИЯ API И СОСТОЯНИЕ ПРИЛОЖЕНИЯ
     // =========================================================================
-    const apiKey = "";
-    const TEXT_MODEL = "gemini-3-flash-preview";
     
-    const TTS_MODEL = "gemini-2.5-flash-preview-tts";
+    const TTS_MODEL = "gemini-3.8-flash-tts";
 
     const SPREAD_CONFIGS = {
       single: {
@@ -1297,7 +1334,7 @@
         .map((msg) => {
           const isGypsy = msg.sender === "gypsy";
           return `
-            <div class="flex flex-col ${isGypsy ? "items-start" : "items-end"}">
+            <div ${isGypsy ? "" : "data-user-text"} class="flex flex-col ${isGypsy ? "items-start" : "items-end"}">
               <div class="max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
                 isGypsy
                   ? "bg-slate-900/95 border border-cyan-500/35 text-slate-100 rounded-tl-sm"
@@ -1358,7 +1395,7 @@
       }
 
       try {
-        const reply = await callGeminiTextWithBackoff(
+        const reply = await callConfiguredAI(
           userText + contextNote,
           systemInstruction
         );
@@ -1373,6 +1410,7 @@
 
     function asksAboutZaraHistory(text) {
       const question = text.toLowerCase().replace(/ё/g, "е");
+      if (/your (story|origin|creator)|who (created|made) you|where (are you from|were you created|were you born)|zara.s story/.test(question)) return true;
       const zara = "(?:тебя|тебе|тво[еюя]|сво[еюя]|зары|зару)";
       const history = "(?:созда|собра|родил|появил|происхожден|истори|пробужд|вьетнам)";
       const directQuestion = /откуда ты|кто такая зара|кто твой создатель|кто тебя сделал|как ты появилась|где ты родилась/;
@@ -1388,8 +1426,8 @@
         return card.name + (isReversed ? " (перевёрнутая). " : ". ") + (isReversed ? card.reversed : card.upright);
       }
 
-      if (/сердц|любов|отношен/.test(question)) return "Что ты хочешь изменить в отношениях? Начни с того, что можешь обсудить прямо.";
-      if (/сфер|карт|аркан/.test(question)) return "Нажми «Карта-сигнал» для одной подсказки или выбери расклад для подробного разбора.";
+      if (/сердц|любов|отношен|love|heart|relationship/.test(question)) return "Что ты хочешь изменить в отношениях? Начни с того, что можешь обсудить прямо.";
+      if (/сфер|карт|аркан|sphere|card|tarot/.test(question)) return "Нажми «Карта-сигнал» для одной подсказки или выбери расклад для подробного разбора.";
       return "Сейчас я могу разобрать расклад или провести тебя через Лилу. Что выберешь?";
     }
     function triggerDrawAdviceCard() {
@@ -1659,7 +1697,7 @@
       let parsedData = null;
 
       try {
-        const rawText = await callGeminiTextWithBackoff(prompt, systemInstruction, true);
+        const rawText = await callConfiguredAI(prompt, systemInstruction, true);
         const cleaned = rawText.replace(/```json|```/gi, "").trim();
         parsedData = JSON.parse(cleaned);
       } catch (_) {
@@ -2059,7 +2097,7 @@
 Личные Арканы: Аркан Судьбы — «${destinyCard.name}», Аркан ${currentYear} года — «${yearCard.name}».`;
 
       try {
-        const reply = await callGeminiTextWithBackoff(prompt, systemInstruction);
+        const reply = await callConfiguredAI(prompt, systemInstruction);
         appState.lastAstroSummary = reply;
         if (readingBox) readingBox.innerText = reply;
       } catch (_) {
@@ -2548,7 +2586,7 @@
 
       let reply = "";
       try {
-        reply = await callGeminiTextWithBackoff(prompt, systemInstruction);
+        reply = await callConfiguredAI(prompt, systemInstruction);
       } catch (_) {
         reply = "Ответ записан. Можно бросать кубик снова.";
       } finally {
@@ -2642,7 +2680,8 @@
       const currentReq = voiceRequestId;
 
       try {
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${apiKey}`;
+        if (aiConnection?.provider !== "gemini") throw new Error("Browser voice");
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent`;
         const payload = {
           contents: [
             {
@@ -2665,7 +2704,7 @@
 
         const response = await fetchWithBackoff(apiUrl, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-goog-api-key": aiConnection.key },
           body: JSON.stringify(payload)
         });
 
@@ -2706,8 +2745,8 @@
       if (!("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "ru-RU";
+        const utter = new SpeechSynthesisUtterance(translateUI(text));
+        utter.lang = uiLanguage === "en" ? "en-US" : "ru-RU";
         utter.rate = 0.88;
         utter.pitch = 0.84;
         window.speechSynthesis.speak(utter);
@@ -2770,29 +2809,12 @@
       }
     }
 
-    async function callGeminiTextWithBackoff(userPrompt, systemInstruction, jsonMode = false) {
-      if (!apiKey) throw new Error("Gemini API key is missing");
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${apiKey}`;
-      const payload = {
-        contents: [{ parts: [{ text: userPrompt }] }],
-        systemInstruction: { parts: [{ text: systemInstruction }] }
-      };
-      if (jsonMode) {
-        payload.generationConfig = { responseMimeType: "application/json" };
-      }
-
-      const response = await fetchWithBackoff(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      const result = await response.json();
-      const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error("Empty model response");
-      return text;
+    async function callConfiguredAI(userPrompt, systemInstruction, jsonMode = false) {
+      if (!aiConnection) throw new Error("AI is not connected");
+      const language = uiLanguage === "en" ? "English" : "Russian";
+      const instruction = systemInstruction + "\nWrite all user-facing text in " + language + ". This language choice overrides earlier language directions.";
+      return requestAI(aiConnection, userPrompt, instruction, jsonMode);
     }
-
     function escapeHTML(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -2816,6 +2838,8 @@
     // 14. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ ОКНА
     // =========================================================================
     window.addEventListener("load", () => {
+      initLocale();
+      initAISettings();
       initCyberRainCanvas();
       initCyberOracleSceneCanvas();
       initGypsySession();
