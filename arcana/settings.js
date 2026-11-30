@@ -165,10 +165,10 @@ let uiLanguage = "ru";
 try { if (localStorage.getItem("arcana-language") === "en") uiLanguage = "en"; } catch (_) {}
 
 function translateUI(text) {
+  if (uiLanguage !== "en") return text;
   const trimmed = text.trim().replace(/\s+/g, " ");
-  const translated = englishUI.get(trimmed);
-  if (uiLanguage !== "en" || !translated) return text;
-  return text.replace(trimmed === text.trim() ? trimmed : text.trim(), translated);
+  const translated = englishUI.get(trimmed) || translateGeneratedUI(trimmed);
+  return translated ? text.replace(text.trim(), () => translated) : text;
 }
 
 function initLocale() {
@@ -190,6 +190,12 @@ function initLocale() {
     if (!englishUI.has(name)) englishUI.set(name, label);
     englishUI.set((index + 1) + ". " + name, (index + 1) + ". " + label);
   });
+  for (const [tile, question] of Object.entries(leelaReflectionEnglish)) {
+    englishUI.set(LEELA_QUESTIONS[tile], question);
+  }
+  englishUI.set("Прямой вектор:", "Upright:");
+  englishUI.set("Инвертированный вектор:", "Reversed:");
+  englishUI.set("Дешифровка скопирована в буфер обмена", "Reading copied.");
 
   function localize(node) {
     if (node.nodeType === Node.TEXT_NODE) {
@@ -280,3 +286,50 @@ const minorMeanings = [
   ["Leadership and strategy", "Rigidity or misuse of authority"]
 ];
 const suitTopics = {wands:"will and action",cups:"feelings and relationships",swords:"thought and decisions",pentacles:"work and resources"};
+
+const leelaReflectionEnglish = {
+  1:"What in your life needs a fresh start, and what first step can you take?",
+  2:"What comforting illusion might be keeping you from seeing the truth?",
+  3:"What or whom are you still angry with?",
+  10:"What thoughts, tasks, or ties could you let go of?",
+  12:"Whose success gets to you most, and what might it reveal about what you want?",
+  17:"Who needs your compassion right now, including yourself?",
+  20:"What can you share without expecting anything in return?",
+  24:"Which surroundings or habits leave you drained?",
+  27:"What would you do for a person or a cause simply because you care?",
+  32:"Where is the balance between giving and receiving off?",
+  36:"If fear were out of the way, what decision would be clearest?",
+  44:"Where are you overlooking facts you already know?",
+  45:"What recent lesson do you now know for yourself?",
+  54:"What or whom are you genuinely devoted to?",
+  55:"Where does pride keep you from listening or accepting help?",
+  68:"Looking back on your journey, what direction do you see ahead?"
+};
+
+function translateGeneratedUI(text) {
+  let match = /^([0-9IVXLCDMAQKPn]+ — )(.+)$/.exec(text);
+  if (match && englishUI.has(match[2])) return match[1] + englishUI.get(match[2]);
+  match = /^Узел (\d+):/.exec(text);
+  if (match) {
+    const tile = Number(match[1]);
+    const target = /(?:к узлу|возврата к узлу) (\d+)/.exec(text);
+    const route = target ? (text.includes("Луч") ? " ↑ " : " ↓ ") + target[1] + ". " + englishLeela[Number(target[1]) - 1] : "";
+    return "Tile " + tile + ": " + englishLeela[tile - 1] + route;
+  }
+  if (text.startsWith("Выпала шестёрка!")) return "You rolled a six and entered at tile 1: Birth.";
+  match = /^Выпало (\d+)/.exec(text);
+  if (match) {
+    const roll = match[1];
+    if (text.includes("нужна шестёрка")) return "You rolled " + roll + ". Roll a six to enter the board.";
+    if (text.includes("ждёшь точного числа")) return "You rolled " + roll + ". An exact roll is needed to stay within the board.";
+    if (text.includes("Ты достиг 68-го")) return "You reached tile 68: Cosmic Consciousness. Your journey is complete.";
+    const landed = /Сейчас ты находишься на узле (\d+)/.exec(text);
+    if (landed) {
+      const tile = Number(landed[1]);
+      return "You rolled " + roll + " and reached tile " + tile + ": " + englishLeela[tile - 1] + ".";
+    }
+  }
+  match = /^Как энергия узла «(.+)» проявляется прямо сейчас в твоём запросе «(.*)»\?$/.exec(text);
+  if (match) return "How does “" + (englishUI.get(match[1]) || match[1]) + "” relate to your intention, “" + match[2] + "”?";
+  return null;
+}
