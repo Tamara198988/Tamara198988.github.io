@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Orbitron:wght@500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body class="relative selection:bg-cyan-500/30 selection:text-cyan-100">
 
@@ -2364,16 +2364,67 @@
       return { col, visualRow };
     }
 
-    const LEELA_ILLUSTRATIONS = [
-      "🌱","🎭","🔥","💰","🏙️","🌀","🪞","🤑","👁️",
-      "💧","🎪","🐍","🪨","🌌","🦄","💔","🤲","🎈",
-      "♾️","🎁","🕊️","🧭","☁️","🕸️","🫂","🌧️","🫶",
-      "🛕","⛓️","🌿","🕯️","⚖️","🌺","🍋","⚗️","🔮",
-      "📚","🌬️","🍂","🫀","🧑","☄️","🪷","🌫️","💡",
-      "🔍","☯️","☀️","🌙","🏔️","🌍","⚡","🌊","🙏",
-      "👑","〰️","💨","💎","🪟","💫","⛈️","🌈","🌑",
-      "🪐","🌀","✨","🌠","🌌","🕉️","🤍","🔴","🖤"
+    const LEELA_MURALS = [
+      "M90 154V105 M90 129Q64 129 49 98Q76 94 90 117 M90 112Q102 73 135 76Q127 112 90 112 M58 156H122",
+      "M43 76L90 92L137 76L130 119L90 151L50 119Z M60 105L78 110 M102 110L120 105 M78 128Q90 135 102 128",
+      "M88 55Q115 86 105 104Q120 99 124 80Q151 125 116 148Q90 171 58 143Q40 125 58 96Q66 114 76 114Q62 86 88 55Z M88 120L82 139Q91 153 101 140Z",
+      "M46 93L90 69L135 93V135L90 160L46 135Z M46 93L90 118L135 93 M90 118V160 M90 85V104 M82 94H98",
+      "M36 155V111H58V155M58 155V77H85V155M85 155V96H108V155M108 155V62H134V155M134 155V120H149V155 M30 155H153 M67 90H78M116 81H126M116 94H126",
+      "M142 103Q142 63 96 62Q43 61 40 106Q38 146 82 152Q118 156 124 121Q127 96 100 90Q73 84 66 108Q60 127 82 134Q99 140 103 121",
+      "M90 55L128 78V135L90 157L52 135V78Z M62 123L111 74 M76 139L119 96 M90 157V172",
+      "M41 112Q90 59 139 112Q90 163 41 112Z M90 90L108 111L90 133L72 111Z M90 102V121",
+      "M90 59Q63 93 58 116A32 32 0 1 0 122 116Q119 92 90 59Z M68 124Q75 138 89 142",
+      "M42 146L57 99L89 60L122 99L138 146Z M57 99L89 111L122 99 M75 146Q88 115 105 146 M48 93L38 82 M132 91L142 82",
+      "M47 76L71 66L109 72L139 110L120 144L80 157L48 137L69 112L61 90Z M71 66L80 97L69 112 M80 97L109 72 M80 97L107 108L120 144",
+      "M41 153L79 90L96 115L115 78L145 153Z M70 104L78 114L89 109 M107 94L117 101L124 94 M56 153L75 131L88 153",
+      "M90 60V153 M47 103H133 M63 77L118 130 M116 76L64 132 M90 91L101 104L90 118L79 104Z M40 75L47 67 M133 141L142 149",
+      "M48 110Q90 74 132 110Q90 147 48 110Z M70 110A20 20 0 1 0 110 110A20 20 0 1 0 70 110 M56 78L65 67 M124 142L134 153",
+      "M37 126L56 114L70 136L88 143L110 125L126 99L143 108L129 136L111 155H72Z M58 106L71 91L90 104L104 91L124 98",
+      "M49 86H131V153H49Z M90 86V153 M46 86V67H134V86 M57 67Q48 47 68 51L90 67Q114 45 127 53L121 67",
+      "M38 128L76 108L67 85L91 95L112 66L118 109L143 126L108 124L86 151L66 133Z",
+      "M58 141H133Q151 124 136 113Q130 104 118 109Q113 78 88 79Q65 80 62 104Q40 99 39 119Q37 135 58 141Z",
+      "M44 72L90 104L135 73M44 146L90 104L136 146M44 72L58 111L44 146M135 73L120 111L136 146M44 72L135 73M44 146L136 146",
+      "M49 134V88L90 59L131 88V134 M39 150H141 M64 138V102H116V138 M87 103V138 M82 77H98",
+      "M54 129L73 110L89 126L106 110L125 128L105 149L88 132L71 148Z M44 98Q48 83 62 81L74 93 M135 98Q130 83 116 81L104 93",
+      "M90 157V103 M61 144Q94 125 116 144 M90 105Q58 104 54 78Q81 76 90 102 M90 105Q119 102 128 72Q105 67 90 96",
+      "M91 55Q103 73 94 92Q112 83 110 108Q110 126 90 127Q70 126 71 108Q71 96 81 87Q78 73 91 55Z M78 133H103V155H78Z M62 156H119",
+      "M90 107Q60 80 64 64Q86 61 90 84Q93 59 116 65Q122 84 90 107Z M90 107Q111 101 120 118Q104 136 90 114Q77 137 59 118Q68 101 90 107Z M90 115V151",
+      "M71 62H109 M81 62V97L57 136Q51 150 65 150H115Q129 150 123 136L99 97V62 M70 128Q82 118 94 128T117 126 M85 137H88",
+      "M43 77Q65 63 90 80Q117 63 138 77V140Q113 127 90 146Q66 128 43 140Z M90 81V146 M53 91L77 98 M103 99L129 91 M53 106L77 112 M103 113L129 106",
+      "M42 97H110Q134 97 134 81Q134 69 119 69Q108 69 108 80 M37 116H134Q144 116 144 126 M52 135H103Q116 135 116 146",
+      "M72 87Q76 63 94 63Q113 63 118 88L110 107L127 153H53L70 111Z M75 91L87 96M103 96L115 90 M71 126L108 127",
+      "M61 104A28 28 0 1 0 117 104A28 28 0 1 0 61 104 M109 125L132 148 M78 104L89 91L101 104L89 118Z",
+      "M43 124Q56 111 70 122T98 122T126 122T148 120 M39 142Q53 130 67 142T95 142T123 142T145 140 M88 101Q75 88 92 68Q108 90 97 100Z",
+      "M44 86L72 65L111 65L138 86L91 150Z M44 86H138 M72 65L81 86L91 150L103 86L111 65",
+      "M46 73H134V146H46Z M90 73V146 M46 109H134 M57 96L76 82 M101 135L123 119",
+      "M41 136C44 82 91 61 139 101 M48 148C57 106 91 82 131 113 M65 153C74 122 99 105 122 127",
+      "M140 108C126 71 61 66 45 107C57 140 122 151 140 108Z M35 133L148 79 M73 137L93 70 M60 89L122 130"
     ];
+
+    // Positive references use original Leela stencils. Negative references reuse a Tarot motif.
+    const LEELA_TILE_MOTIFS = [
+      1,2,3,4,5,6,7,30,8, 9,10,18,11,-22,-18,-7,15,-20,
+      -11,16,17,-12,18,19,20,29,21, 20,-16,22,23,-12,24,25,26,13,
+      25,27,22,-7,28,3,24,18,-2, 29,-15,-20,-19,12,-22,-17,30,15,
+      -5,27,18,31,32,-18,-17,33,-19, 34,6,-18,13,-22,8,17,3,-16
+    ];
+
+    function getLeelaTileMural(tile) {
+      const motif = LEELA_TILE_MOTIFS[tile - 1];
+      const path = motif > 0 ? LEELA_MURALS[motif - 1] : MAJOR_MURALS[-motif - 1];
+      const angle = ((tile * 7) % 13) - 6;
+      return [
+        '<svg class="leela-mural" viewBox="0 0 180 132" aria-hidden="true">',
+        '<path class="leela-mural-bricks" d="M0 37H180M0 81H180M65 0V37M112 37V81M49 81V132"/>',
+        '<path class="leela-mural-spray" d="M12 89L154 20L164 24L148 39L168 35L135 53L15 110L30 94Z M14 47L74 18L68 28L14 56Z"/>',
+        '<path class="mural-drips" d="M27 95v17m9-23v13m101-64v22m13-30v16"/>',
+        '<path class="mural-stencil" d="M21 39V13H42M136 13H159V39M21 93V119H43M157 93V119H136"/>',
+        '<g transform="translate(0 -42) rotate(' + angle + ' 90 105)">',
+        '<path class="mural-offset" transform="translate(4 4)" d="' + path + '"/>',
+        '<path class="mural-mark" d="' + path + '"/>',
+        '</g></svg>'
+      ].join("");
+    }
     function renderLeelaBoard() {
       const grid = document.getElementById("leela-board-grid");
       const svgOverlay = document.getElementById("leela-snakes-arrows-svg");
@@ -2398,7 +2449,7 @@
             'class="leela-cell" data-plane="' + palette + '" data-route="' + route + '" ' +
             'aria-current="' + isCurrent + '" title="' + n + '. ' + label + '" aria-label="' + n + '. ' + label + '">' +
             '<span class="leela-cell-top" aria-hidden="true"><span>' + n + '</span><span>' + marker + '</span></span>' +
-            '<span class="leela-cell-illustration" aria-hidden="true">' + LEELA_ILLUSTRATIONS[n - 1] + '</span>' +
+            '<span class="leela-cell-illustration" aria-hidden="true">' + getLeelaTileMural(n) + '</span>' +
             '<span class="leela-cell-label">' + label + '</span>' +
           '</button>';
       }
@@ -2426,25 +2477,46 @@
         `;
       });
 
-      Object.entries(LEELA_SNAKES).forEach(([fromStr, toNum]) => {
-        const from = getLeelaCellCoords(Number(fromStr));
-        const to = getLeelaCellCoords(toNum);
-        const x1 = from.col * 100 + 50;
-        const y1 = from.visualRow * 107.5 + 53.75;
-        const x2 = to.col * 100 + 50;
-        const y2 = to.visualRow * 107.5 + 53.75;
-        const cx = (x1 + x2) / 2 + (x1 > x2 ? 42 : -42);
-        const cy = (y1 + y2) / 2;
-
-        pathsHTML += `
-          <path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="rgba(244, 63, 94, 0.55)" stroke-width="3.5" />
-          <polygon points="${x1},${y1 - 7} ${x1 + 6},${y1} ${x1},${y1 + 7} ${x1 - 6},${y1}" fill="#f43f5e" />
-        `;
-      });
-
+      const snakeMarkup = Object.entries(LEELA_SNAKES).map(([from, to]) => renderLeelaSnake(Number(from), to));
+      pathsHTML += snakeMarkup.join("");
       svgOverlay.innerHTML = pathsHTML;
     }
 
+    function renderLeelaSnake(fromTile, toTile) {
+      const from = getLeelaCellCoords(fromTile);
+      const to = getLeelaCellCoords(toTile);
+      const ax = from.col * 100 + 84;
+      const ay = from.visualRow * 107.5 + 26;
+      const bx = to.col * 100 + 80;
+      const by = to.visualRow * 107.5 + 78;
+      const dx = bx - ax;
+      const dy = by - ay;
+      const length = Math.hypot(dx, dy);
+      const bend = Math.min(44, length * .13) * (fromTile % 2 ? 1 : -1);
+      const sideX = -dy / length * bend;
+      const sideY = dx / length * bend;
+      const x1 = ax + dx * .30 + sideX;
+      const y1 = ay + dy * .30 + sideY;
+      const x2 = ax + dx * .70 - sideX;
+      const y2 = ay + dy * .70 - sideY;
+      const angle = Math.atan2(y1 - ay, x1 - ax) * 180 / Math.PI + 180;
+      const tailAngle = Math.atan2(by - y2, bx - x2) * 180 / Math.PI;
+      const path = "M " + ax + " " + ay + " C " + x1 + " " + y1 + " " + x2 + " " + y2 + " " + bx + " " + by;
+      return [
+        '<g class="leela-cybersnake" data-from="' + fromTile + '" data-to="' + toTile + '">',
+        '<path class="snake-shadow" d="' + path + '"/>',
+        '<path class="snake-shell" d="' + path + '"/>',
+        '<path class="snake-segments" d="' + path + '"/>',
+        '<path class="snake-circuit" d="' + path + '"/>',
+        '<g transform="translate(' + ax + ' ' + ay + ') rotate(' + angle + ')">',
+        '<path class="snake-head" d="M-15 -6L-6 -11L7 -10L14 -4L14 4L7 10L-6 11L-15 6L-10 0Z"/>',
+        '<path class="snake-plate" d="M-7 -5L1 -7L8 -3M-7 5L1 7L8 3M13 0H22L25 -3M22 0L25 3"/>',
+        '<path class="snake-eyes" d="M5 -6L10 -4M5 6L10 4"/>',
+        '</g>',
+        '<path class="snake-tip" transform="translate(' + bx + ' ' + by + ') rotate(' + tailAngle + ')" d="M-6 -6L6 0L-6 6"/>',
+        '</g>'
+      ].join("");
+    }
     function inspectLeelaCell(n) {
       const name = LEELA_CELL_NAMES[n] || `Узел ${n}`;
       const plane = LEELA_PLANES[Math.floor((n - 1) / 9)] || "";
