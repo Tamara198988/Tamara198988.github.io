@@ -172,6 +172,7 @@ function translateUI(text) {
 }
 
 function initLocale() {
+  englishUI.set("Посмотреть рекламу и получить ещё карту", "Watch an ad for one more card");
   const roots = new WeakMap();
   const originals = new WeakMap();
   const attributes = ["placeholder", "title", "aria-label", "alt"];
