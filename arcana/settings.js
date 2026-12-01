@@ -172,6 +172,8 @@ function translateUI(text) {
 }
 
 function initLocale() {
+  englishUI.set("Реклама → выбрать карты", "Watch an ad → Choose cards");
+  englishUI.set("Реклама → авто-расклад", "Watch an ad → Quick draw");
   englishUI.set("Посмотреть рекламу и получить ещё карту", "Watch an ad for one more card");
   const roots = new WeakMap();
   const originals = new WeakMap();
