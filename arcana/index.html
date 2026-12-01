@@ -118,6 +118,10 @@
               </button>
             </div>
           </div>
+          <button type="button" id="bonus-tarot-ad" hidden onclick="showBonusTarotAd(this)"
+                  class="mt-3 rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200 hover:bg-emerald-500/20 disabled:opacity-50">
+            Посмотреть рекламу и получить ещё карту
+          </button>
         </div>
 
         <!-- Правая колонка: Диалог с Бабушкой Зарой у голо-сферы -->
@@ -608,7 +612,7 @@
     </form>
   </dialog>
 
-  <script src="settings.js"></script>
+  <script src="settings.js?v=2"></script>
   <script>
     // =========================================================================
     // 1. КОНФИГУРАЦИЯ API И СОСТОЯНИЕ ПРИЛОЖЕНИЯ
@@ -1430,9 +1434,60 @@
       if (/сфер|карт|аркан|sphere|card|tarot/.test(question)) return "Нажми «Карта-сигнал» для одной подсказки или выбери расклад для подробного разбора.";
       return "Сейчас я могу разобрать расклад или провести тебя через Лилу. Что выберешь?";
     }
+    let bonusAdController;
+    let lastAdviceCardId;
+
+    function inTelegramMiniApp() {
+      const launch = new URLSearchParams(window.location.hash.slice(1));
+      return Boolean(window.Telegram?.WebApp?.initData || launch.get("tgWebAppData"));
+    }
+
+    function loadAdDependency(url) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        const timer = setTimeout(() => {
+          script.remove();
+          reject(new Error("Ad script timed out"));
+        }, 12000);
+        script.src = url;
+        script.onload = () => { clearTimeout(timer); resolve(); };
+        script.onerror = () => {
+          clearTimeout(timer);
+          script.remove();
+          reject(new Error("Ad script unavailable"));
+        };
+        document.head.append(script);
+      });
+    }
+
+    async function showBonusTarotAd(button) {
+      if (button.disabled || !inTelegramMiniApp() || !lastAdviceCardId) return;
+      const english = uiLanguage === "en";
+      button.disabled = true;
+      try {
+        if (!bonusAdController) {
+          if (!window.Telegram?.WebApp) await loadAdDependency("https://telegram.org/js/telegram-web-app.js");
+          if (!window.Adsgram) await loadAdDependency("https://sad.adsgram.ai/js/sad.min.js");
+          bonusAdController = window.Adsgram.init({blockId: "63019"});
+        }
+        const completed = await bonusAdController.show();
+        if (!completed?.done || completed.error) return;
+        const deck = FULL_TAROT_DECK.filter(card => card.id !== lastAdviceCardId);
+        const card = deck[Math.floor(Math.random() * deck.length)];
+        showCardModalByData(card);
+        showToast(english ? "Your bonus card is ready." : "Бонусная карта открыта.");
+      } catch (_) {
+        showToast(english ? "The ad was unavailable or not completed." : "Реклама недоступна или просмотр не завершён.");
+      } finally {
+        button.disabled = false;
+      }
+    }
     function triggerDrawAdviceCard() {
       const allowRev = document.getElementById("allow-reversed-checkbox")?.checked ?? true;
       const card = FULL_TAROT_DECK[Math.floor(Math.random() * FULL_TAROT_DECK.length)];
+      lastAdviceCardId = card.id;
+      const bonus = document.getElementById("bonus-tarot-ad");
+      if (bonus && inTelegramMiniApp()) bonus.hidden = false;
       const isRev = allowRev && Math.random() < 0.35;
       const meaning = isRev ? card.reversed : card.upright;
       holoPulseBoost = 1.0;
