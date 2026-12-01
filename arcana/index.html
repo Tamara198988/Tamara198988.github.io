@@ -254,11 +254,11 @@
 
       <!-- Кнопки запуска ритуала -->
       <div class="flex flex-wrap items-center gap-3 pt-1">
-        <button type="button" onclick="startTarotRitual(false)" class="cyber-btn px-5 py-3 rounded-xl text-sm font-cyber font-semibold text-white flex items-center gap-2">
+        <button type="button" data-tarot-start="manual" onclick="startTarotRitual(false)" class="cyber-btn px-5 py-3 rounded-xl text-sm font-cyber font-semibold text-white flex items-center gap-2">
           <span>✦</span>
           <span>ВЫБРАТЬ КАРТЫ ИЗ ВЕЕРА</span>
         </button>
-        <button type="button" onclick="startTarotRitual(true)" class="px-4 py-3 rounded-xl text-sm font-medium bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-cyan-500/40 transition flex items-center gap-2">
+        <button type="button" data-tarot-start="auto" onclick="startTarotRitual(true)" class="px-4 py-3 rounded-xl text-sm font-medium bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-cyan-500/40 transition flex items-center gap-2">
           <span>⚡</span>
           <span>Мгновенный авто-расклад</span>
         </button>
@@ -612,7 +612,7 @@
     </form>
   </dialog>
 
-  <script src="settings.js?v=2"></script>
+  <script src="settings.js?v=3"></script>
   <script>
     // =========================================================================
     // 1. КОНФИГУРАЦИЯ API И СОСТОЯНИЕ ПРИЛОЖЕНИЯ
@@ -1460,10 +1460,11 @@
       });
     }
 
-    async function showBonusTarotAd(button) {
-      if (button.disabled || !inTelegramMiniApp() || !lastAdviceCardId) return;
-      const english = uiLanguage === "en";
-      button.disabled = true;
+    let adInProgress = false;
+
+    async function watchTarotAd() {
+      if (adInProgress) return false;
+      adInProgress = true;
       try {
         if (!bonusAdController) {
           if (!window.Telegram?.WebApp) await loadAdDependency("https://telegram.org/js/telegram-web-app.js");
@@ -1471,13 +1472,25 @@
           bonusAdController = window.Adsgram.init({blockId: "63019"});
         }
         const completed = await bonusAdController.show();
-        if (!completed?.done || completed.error) return;
+        if (completed?.done && !completed.error) return true;
+      } catch (_) {
+        // An unavailable or skipped ad does not unlock a reward.
+      } finally {
+        adInProgress = false;
+      }
+      showToast(uiLanguage === "en" ? "The ad was unavailable or not completed." : "Реклама недоступна или просмотр не завершён.");
+      return false;
+    }
+
+    async function showBonusTarotAd(button) {
+      if (button.disabled || !inTelegramMiniApp() || !lastAdviceCardId) return;
+      button.disabled = true;
+      try {
+        if (!await watchTarotAd()) return;
         const deck = FULL_TAROT_DECK.filter(card => card.id !== lastAdviceCardId);
         const card = deck[Math.floor(Math.random() * deck.length)];
         showCardModalByData(card);
-        showToast(english ? "Your bonus card is ready." : "Бонусная карта открыта.");
-      } catch (_) {
-        showToast(english ? "The ad was unavailable or not completed." : "Реклама недоступна или просмотр не завершён.");
+        showToast(uiLanguage === "en" ? "Your bonus card is ready." : "Бонусная карта открыта.");
       } finally {
         button.disabled = false;
       }
@@ -1512,6 +1525,7 @@
 
     function selectSpread(spreadKey) {
       appState.selectedSpread = spreadKey;
+      updateTarotStartLabels();
       document.querySelectorAll(".spread-option-btn").forEach((btn) => {
         const active = btn.dataset.spread === spreadKey;
         btn.className = active
@@ -1529,12 +1543,37 @@
       return copy;
     }
 
-    function startTarotRitual(autoPick = false) {
+    function updateTarotStartLabels() {
+      const requiresAd = inTelegramMiniApp() && SPREAD_CONFIGS[appState.selectedSpread].count > 1;
+      const manual = document.querySelector('[data-tarot-start="manual"] span:last-child');
+      const automatic = document.querySelector('[data-tarot-start="auto"] span:last-child');
+      if (manual) manual.textContent = requiresAd
+        ? "Реклама → выбрать карты" : "ВЫБРАТЬ КАРТЫ ИЗ ВЕЕРА";
+      if (automatic) automatic.textContent = requiresAd
+        ? "Реклама → авто-расклад" : "Мгновенный авто-расклад";
+    }
+
+    async function startTarotRitual(autoPick = false) {
+      if (adInProgress) return;
+      const spreadKey = appState.selectedSpread;
+      if (inTelegramMiniApp() && SPREAD_CONFIGS[spreadKey].count > 1) {
+        const controls = document.querySelectorAll("[data-tarot-start], .spread-option-btn");
+        controls.forEach(button => { button.disabled = true; });
+        try {
+          if (!await watchTarotAd()) return;
+        } finally {
+          controls.forEach(button => { button.disabled = false; });
+        }
+      }
+      openTarotRitual(autoPick, spreadKey);
+    }
+
+    function openTarotRitual(autoPick, spreadKey) {
       const qInput = document.getElementById("tarot-question-input");
       const rawQ = qInput ? qInput.value.trim() : "";
       appState.question = rawQ || "Общий прогноз и вектор судьбы на ближайшее время";
 
-      const spread = SPREAD_CONFIGS[appState.selectedSpread];
+      const spread = SPREAD_CONFIGS[spreadKey];
       appState.targetCount = spread.count;
       appState.shuffledDeck = shuffleDeckArray(FULL_TAROT_DECK);
       appState.pickedCards = [];
@@ -2967,6 +3006,7 @@
     window.addEventListener("load", () => {
       initLocale();
       initAISettings();
+      updateTarotStartLabels();
       initCyberRainCanvas();
       initCyberOracleSceneCanvas();
       initGypsySession();
